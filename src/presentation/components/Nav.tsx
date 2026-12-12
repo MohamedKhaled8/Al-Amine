@@ -132,20 +132,28 @@ export function SidebarContent({ onNavigate, collapsed = false }: SidebarContent
 
   const [open, setOpen] = useState<Record<string, boolean>>(readOpenGroups);
 
-  // the group holding the current page is always expanded
   const activeGroup = groups.find((g) => g.items.some((i) => isActivePath(pathname, i)))?.group;
-  const isOpen = (group: string) => group === activeGroup || (open[group] ?? group === 'الرئيسية');
+  // a group the user never toggled starts open when it holds the current page
+  const openByDefault = (group: string) => group === activeGroup || group === 'الرئيسية';
+  const isOpen = (group: string) => open[group] ?? openByDefault(group);
+
+  const save = (next: Record<string, boolean>) => {
+    try {
+      window.localStorage.setItem(OPEN_KEY, JSON.stringify(next));
+    } catch {
+      /* storage unavailable */
+    }
+    return next;
+  };
+
+  // reveal the current page's group after navigating; the user can still fold it
+  useEffect(() => {
+    if (!activeGroup) return;
+    setOpen((prev) => (prev[activeGroup] === false ? save({ ...prev, [activeGroup]: true }) : prev));
+  }, [activeGroup]);
 
   const toggle = (group: string) => {
-    setOpen((prev) => {
-      const next = { ...prev, [group]: !isOpen(group) };
-      try {
-        window.localStorage.setItem(OPEN_KEY, JSON.stringify(next));
-      } catch {
-        /* storage unavailable */
-      }
-      return next;
-    });
+    setOpen((prev) => save({ ...prev, [group]: !(prev[group] ?? openByDefault(group)) }));
   };
 
   return (
@@ -157,7 +165,7 @@ export function SidebarContent({ onNavigate, collapsed = false }: SidebarContent
 
       <div
         className={`relative shrink-0 pt-[calc(1rem+env(safe-area-inset-top,0px))] ${
-          collapsed ? 'flex justify-center px-2 pb-3' : 'px-5 pb-3'
+          collapsed ? 'flex justify-center px-2 pb-3' : onNavigate ? 'pb-3 pl-14 pr-5' : 'px-5 pb-3'
         }`}
       >
         {collapsed ? <LogoMark size={38} tone="gold" /> : <BrandLockup size={44} tone="light" />}
@@ -178,7 +186,7 @@ export function SidebarContent({ onNavigate, collapsed = false }: SidebarContent
                 >
                   <span className="h-px w-3 bg-[#C6A35D]/50" />
                   <span className="flex-1 text-start">{group.group}</span>
-                  <ChevronDown className={`side-chevron h-3.5 w-3.5 ${expanded ? 'is-open' : ''}`} />
+                  <ChevronDown className={`side-chevron h-4 w-4 shrink-0 ${expanded ? 'is-open' : ''}`} />
                 </button>
               )}
               <div className={`side-collapse ${expanded ? 'is-open' : ''}`}>
@@ -204,10 +212,10 @@ export function SidebarContent({ onNavigate, collapsed = false }: SidebarContent
                           {({ isActive }) => (
                             <>
                               <Icon
-                                className={`nav-icon h-[17px] w-[17px] shrink-0 ${
+                                className={`nav-icon shrink-0 ${collapsed ? 'h-[22px] w-[22px]' : 'h-5 w-5'} ${
                                   isActive ? 'text-[#E8D6A8]' : 'text-[#C6A35D]/80'
                                 }`}
-                                strokeWidth={1.7}
+                                strokeWidth={1.8}
                               />
                               {!collapsed && <span className="truncate">{item.label}</span>}
                             </>
@@ -227,8 +235,8 @@ export function SidebarContent({ onNavigate, collapsed = false }: SidebarContent
         <div className="shrink-0 px-4 pb-[calc(0.9rem+env(safe-area-inset-bottom,0px))]">
           <Frieze className="mb-2.5 h-2.5 w-full text-[#C6A35D]/60" />
           <div className="rounded-xl border border-[#C6A35D]/30 bg-[#04241B]/45 px-3 py-2">
-            <p className="text-[10px] tracking-[0.16em] text-[#C6A35D]">العام الدراسي</p>
-            <p className="font-display mt-0.5 text-[12.5px] font-semibold text-[#F3EFE4]">
+            <p className="text-[11.5px] tracking-[0.12em] text-[#C6A35D]">العام الدراسي</p>
+            <p className="font-display mt-0.5 text-[14px] font-semibold text-[#F3EFE4]">
               1447 هـ — الفصل الثاني
             </p>
           </div>
@@ -252,7 +260,7 @@ export function Sidebar() {
 
   // lets fixed bars (e.g. the audio player) sit beside the sidebar
   useEffect(() => {
-    document.documentElement.style.setProperty('--side-w', collapsed ? '84px' : '270px');
+    document.documentElement.style.setProperty('--side-w', collapsed ? '88px' : '288px');
     return () => {
       document.documentElement.style.removeProperty('--side-w');
     };
@@ -271,7 +279,7 @@ export function Sidebar() {
   return (
     <aside
       className={`side-shell panel-emerald sticky top-0 z-30 hidden h-dvh shrink-0 border-e border-[#C6A35D]/25 lg:block ${
-        collapsed ? 'w-[84px]' : 'w-[264px] xl:w-[276px]'
+        collapsed ? 'w-[88px]' : 'w-[272px] xl:w-[292px]'
       }`}
     >
       <SidebarContent collapsed={collapsed} />
@@ -282,7 +290,7 @@ export function Sidebar() {
         title={collapsed ? 'توسيع القائمة' : 'طي القائمة'}
         className="side-rail-btn"
       >
-        {collapsed ? <PanelRightOpen className="h-3.5 w-3.5" /> : <PanelRightClose className="h-3.5 w-3.5" />}
+        {collapsed ? <PanelRightOpen className="h-4 w-4" /> : <PanelRightClose className="h-4 w-4" />}
       </button>
     </aside>
   );
@@ -318,7 +326,7 @@ export function MobileNav() {
           aria-expanded={open}
           className="rounded-lg border border-[#C6A35D]/40 p-2 text-[#E8D6A8] transition-colors hover:bg-[#E8D6A8]/10"
         >
-          <Menu className="h-5 w-5" />
+          <Menu className="h-6 w-6" />
         </button>
       </header>
 
@@ -331,7 +339,7 @@ export function MobileNav() {
             aria-label="إغلاق القائمة"
             className="absolute left-3 top-[calc(0.9rem+env(safe-area-inset-top,0px))] z-10 rounded-lg border border-[#C6A35D]/40 p-1.5 text-[#E8D6A8]"
           >
-            <X className="h-4 w-4" />
+            <X className="h-5 w-5" />
           </button>
           {open && <SidebarContent onNavigate={() => setOpen(false)} />}
         </aside>

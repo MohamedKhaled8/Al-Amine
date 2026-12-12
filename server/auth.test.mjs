@@ -67,6 +67,7 @@ async function registerUser(service, overrides = {}) {
     email,
     password,
     phone: '0500000000',
+    guardianPhone: '0500000001',
   });
   return { email, password, registration };
 }
@@ -107,9 +108,12 @@ test('public registration creates a regular user and signs them in immediately',
     fullName: 'طالب جديد',
     email,
     password: 'Password12345',
-    phone: '0501234567',
+    phone: '٠١٠ ١٢٣٤ ٥٦٧٨',
+    guardianPhone: '+20 100-555-0199',
   });
   assert.equal(session.profile.role, 'student');
+  assert.equal(session.profile.phone, '01012345678');
+  assert.equal(session.profile.guardianPhone, '+201005550199');
   assert.equal((await service.resolveSession(session.token)).profile.email, email);
   assert.equal(mailer.messages.length, 0);
 
@@ -126,13 +130,21 @@ test('accounts left unverified by the old flow can still sign in', async () => {
   assert.equal(login.profile.email, email);
 });
 
+test('sign-up requires the student and guardian phone numbers', async () => {
+  const { service } = await setup();
+  const base = { fullName: 'طالب بلا هاتف', email: 'nophone@test.local', password: 'Password12345' };
+  await assert.rejects(service.register({ ...base, guardianPhone: '0500000001' }), { code: 'VALIDATION_ERROR' });
+  await assert.rejects(service.register({ ...base, phone: '0500000000' }), { code: 'VALIDATION_ERROR' });
+  await assert.rejects(service.register({ ...base, phone: '12ab', guardianPhone: '0500000001' }), { code: 'VALIDATION_ERROR' });
+});
+
 test('duplicate registration is rejected and never opens a session', async () => {
   const { service } = await setup();
   const email = 'duplicate@test.local';
 
-  await service.register({ fullName: 'أول حساب', email, password: 'Password12345' });
+  await service.register({ fullName: 'أول حساب', email, password: 'Password12345', phone: '0500000000', guardianPhone: '0500000001' });
   await assert.rejects(
-    service.register({ fullName: 'حساب ثانٍ', email, password: 'Password12345' }),
+    service.register({ fullName: 'حساب ثانٍ', email, password: 'Password12345', phone: '0500000000', guardianPhone: '0500000001' }),
     (error) => error.code === 'EMAIL_IN_USE' && error.status === 409,
   );
 });

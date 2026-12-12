@@ -4,7 +4,7 @@ import path from 'node:path';
 import { createMailer } from './mail.mjs';
 import { readConfig } from './config.mjs';
 import { many, one, openDatabase, run } from './db.mjs';
-import {
+import { normalizePhone,
   addMinutesIso,
   createToken,
   generatePassword,
@@ -52,6 +52,7 @@ const profileFromRow = (row) =>
         role: row.role,
         status: row.status,
         phone: row.phone ?? null,
+        guardianPhone: row.guardian_phone ?? null,
         avatarUrl: row.avatar_url ?? null,
         emailVerified: Boolean(row.email_verified),
         pendingEmail: row.pending_email ?? null,
@@ -145,10 +146,14 @@ export class AuthService {
   // Registration / login / sessions
   // ---------------------------------------------------------------------------
 
-  async register({ fullName, email, password, phone }, meta = {}) {
+  async register({ fullName, email, password, phone, guardianPhone }, meta = {}) {
     const nameError = validateFullName(fullName);
     if (nameError) fail(400, 'VALIDATION_ERROR', nameError);
     if (!isValidEmail(email)) fail(400, 'VALIDATION_ERROR', 'يرجى إدخال بريد إلكتروني صحيح');
+    const ownPhone = normalizePhone(phone, 'رقم الجوال');
+    if (ownPhone.error) fail(400, 'VALIDATION_ERROR', ownPhone.error);
+    const parentPhone = normalizePhone(guardianPhone, 'رقم ولي الأمر');
+    if (parentPhone.error) fail(400, 'VALIDATION_ERROR', parentPhone.error);
     const passwordError = validatePassword(password);
     if (passwordError) fail(400, 'VALIDATION_ERROR', passwordError);
 
@@ -165,13 +170,14 @@ export class AuthService {
     run(
       this.db,
       `INSERT INTO users
-        (id, email, password_hash, full_name, role, status, phone, email_verified, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'student', 'active', ?, 1, ?, ?)`,
+        (id, email, password_hash, full_name, role, status, phone, guardian_phone, email_verified, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'student', 'active', ?, ?, 1, ?, ?)`,
       id,
       normalized,
       await hashPassword(password),
       String(fullName).trim(),
-      phone ? String(phone).trim().slice(0, 32) : null,
+      ownPhone.value,
+      parentPhone.value,
       now,
       now,
     );

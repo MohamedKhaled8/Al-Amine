@@ -16,7 +16,9 @@ export interface SignUpInput {
   readonly fullName: string;
   readonly email: string;
   readonly password: string;
-  readonly phone?: string;
+  readonly phone: string;
+  /** ولي الأمر */
+  readonly guardianPhone: string;
 }
 
 export interface SignUpResultDTO {

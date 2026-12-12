@@ -7,6 +7,7 @@ export interface Profile {
   readonly role: UserRole;
   readonly status: UserStatus;
   readonly phone: string | null;
+  readonly guardianPhone?: string | null;
   readonly avatarUrl: string | null;
   readonly createdAt: string;
   readonly updatedAt: string;

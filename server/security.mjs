@@ -55,6 +55,20 @@ export function validateFullName(name) {
   return null;
 }
 
+/**
+ * Normalises a phone number (Arabic-Indic digits, spaces, dashes) and checks it
+ * holds 8–15 digits with an optional leading +. Returns { value } or { error }.
+ */
+export function normalizePhone(raw, label = 'رقم الجوال') {
+  const value = String(raw ?? '')
+    .replace(/[\u0660-\u0669]/g, (d) => String(d.charCodeAt(0) - 0x0660))
+    .replace(/[\u06F0-\u06F9]/g, (d) => String(d.charCodeAt(0) - 0x06f0))
+    .replace(/[\s\-().]/g, '');
+  if (!value) return { error: `يرجى إدخال ${label}` };
+  if (!/^\+?\d{8,15}$/.test(value)) return { error: `${label} غير صحيح — أدخل من 8 إلى 15 رقمًا` };
+  return { value };
+}
+
 export async function hashPassword(password) {
   const salt = randomBytes(16);
   const derived = await scrypt(String(password), salt, SCRYPT_KEYLEN, {

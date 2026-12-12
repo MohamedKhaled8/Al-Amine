@@ -31,6 +31,7 @@ const mapProfile = (row: ProfileRow): Profile => ({
   role: row.role as UserRole,
   status: row.status as UserStatus,
   phone: row.phone,
+  guardianPhone: row.guardian_phone ?? null,
   avatarUrl: row.avatar_url,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
@@ -126,7 +127,8 @@ export class SupabaseAuthService implements IAuthService {
         // trigger always creates regular users.
         data: {
           full_name: input.fullName.trim(),
-          phone: input.phone?.trim() ?? null,
+          phone: input.phone.trim(),
+          guardian_phone: input.guardianPhone.trim(),
         },
       },
     });

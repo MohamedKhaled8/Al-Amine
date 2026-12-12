@@ -99,6 +99,9 @@ export function openDatabase(filePath) {
   }
   const db = new DatabaseSync(resolved);
   db.exec(SCHEMA);
+  // columns added after the first release
+  const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map((c) => c.name));
+  if (!userColumns.has('guardian_phone')) db.exec('ALTER TABLE users ADD COLUMN guardian_phone TEXT');
   return db;
 }
 

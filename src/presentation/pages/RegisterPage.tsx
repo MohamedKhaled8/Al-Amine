@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { CheckCircle2, Eye, EyeOff, MailCheck, UserPlus } from 'lucide-react';
 import { useAuthStore } from '@application/state/useAuthStore';
+import { normalizePhone } from '@application/utils/phone';
 import { Email } from '@domain/value-objects/Email';
 import { authService, homePathForRole } from '@infrastructure/auth/provider';
 import { AuthLayout } from '@presentation/components/AuthLayout';
@@ -16,6 +17,7 @@ export default function RegisterPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
+  const [guardianPhone, setGuardianPhone] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -35,6 +37,18 @@ export default function RegisterPage() {
     const emailCheck = Email.create(email);
     if (!emailCheck.ok) {
       setErrorMsg('يرجى إدخال بريد إلكتروني صحيح');
+      return;
+    }
+
+    const ownPhone = normalizePhone(phone, 'رقم الجوال');
+    if ('error' in ownPhone) {
+      setErrorMsg(ownPhone.error);
+      return;
+    }
+
+    const parentPhone = normalizePhone(guardianPhone, 'رقم ولي الأمر');
+    if ('error' in parentPhone) {
+      setErrorMsg(parentPhone.error);
       return;
     }
 
@@ -59,7 +73,8 @@ export default function RegisterPage() {
       fullName: fullName.trim(),
       email: normalizedEmail,
       password,
-      phone: phone.trim() || undefined,
+      phone: ownPhone.value,
+      guardianPhone: parentPhone.value,
     });
     setSubmitting(false);
 
@@ -144,27 +159,42 @@ export default function RegisterPage() {
           />
         </Field>
 
+        <Field label="البريد الإلكتروني">
+          <Input
+            type="email"
+            dir="ltr"
+            placeholder="name@alamin.edu"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoComplete="email"
+          />
+        </Field>
+
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="البريد الإلكتروني">
+          <Field label="رقم الجوال">
             <Input
-              type="email"
+              type="tel"
+              inputMode="tel"
               dir="ltr"
-              placeholder="name@alamin.edu"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              placeholder="01xxxxxxxxx"
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
               required
-              autoComplete="email"
+              autoComplete="tel"
             />
           </Field>
 
-          <Field label="رقم الجوال (اختياري)">
+          <Field label="رقم ولي الأمر" hint="للتواصل بشأن الحضور والمتابعة">
             <Input
               type="tel"
+              inputMode="tel"
               dir="ltr"
-              placeholder="05xxxxxxxx"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              autoComplete="tel"
+              placeholder="01xxxxxxxxx"
+              value={guardianPhone}
+              onChange={(e) => setGuardianPhone(e.target.value)}
+              required
+              autoComplete="off"
             />
           </Field>
         </div>

@@ -70,6 +70,7 @@ export class LocalAuthService implements IAuthService {
           email: input.email,
           password: input.password,
           phone: input.phone,
+          guardianPhone: input.guardianPhone,
         },
       });
       const session = toSession(payload);

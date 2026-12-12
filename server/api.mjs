@@ -151,6 +151,7 @@ export function createApiMiddleware({ service, config }) {
             email: body.email,
             password: body.password,
             phone: body.phone,
+            guardianPhone: body.guardianPhone,
           },
           meta,
         );

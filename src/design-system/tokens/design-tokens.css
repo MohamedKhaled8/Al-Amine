@@ -1,0 +1,432 @@
+/*
+ * ============================================================================
+ * Al-Amin System — Design Tokens CSS
+ * نظام مجمع الأمين الإداري والتعليمي — متغيرات التصميم
+ *
+ * THREE-LAYER ARCHITECTURE:
+ *   1. Primitive  → raw values (colors, sizes, durations)
+ *   2. Semantic   → purpose-named aliases
+ *   3. Component  → component-scoped overrides
+ *
+ * Rules:
+ *   - Components reference semantic tokens (never primitive)
+ *   - Pages reference semantic tokens (never primitive)
+ *   - Hardcoded hex/px values are FORBIDDEN in component CSS
+ * ============================================================================
+ */
+
+/* ============================================================
+ * LAYER 1: PRIMITIVE TOKENS
+ * ============================================================ */
+
+:root {
+  /* ── Color: Emerald (Brand) ───────────────────────────── */
+  --color-emerald-50:  #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+
+  /* ── Color: Gold (Accent) ─────────────────────────────── */
+  --color-gold-50:  #fefce8;
+  --color-gold-100: #fef9c3;
+  --color-gold-200: #fef08a;
+  --color-gold-300: #fde047;
+  --color-gold-400: #facc15;
+  --color-gold-500: #eab308;
+  --color-gold-600: #ca8a04;
+  --color-gold-700: #a16207;
+  --color-gold-800: #854d0e;
+  --color-gold-900: #713f12;
+
+  /* ── Color: Slate (Neutrals) ──────────────────────────── */
+  --color-slate-50:  #f8fafc;
+  --color-slate-100: #f1f5f9;
+  --color-slate-200: #e2e8f0;
+  --color-slate-300: #cbd5e1;
+  --color-slate-400: #94a3b8;
+  --color-slate-500: #64748b;
+  --color-slate-600: #475569;
+  --color-slate-700: #334155;
+  --color-slate-800: #1e293b;
+  --color-slate-900: #0f172a;
+  --color-slate-950: #020617;
+
+  /* ── Color: Status ────────────────────────────────────── */
+  --color-red-50:  #fef2f2;
+  --color-red-100: #fee2e2;
+  --color-red-400: #f87171;
+  --color-red-500: #ef4444;
+  --color-red-600: #dc2626;
+  --color-red-700: #b91c1c;
+
+  --color-blue-50:  #eff6ff;
+  --color-blue-100: #dbeafe;
+  --color-blue-400: #60a5fa;
+  --color-blue-500: #3b82f6;
+  --color-blue-600: #2563eb;
+  --color-blue-700: #1d4ed8;
+
+  --color-white: #ffffff;
+  --color-black: #000000;
+
+  /* ── Spacing Scale (4px base) ─────────────────────────── */
+  --space-0:    0px;
+  --space-0_5:  2px;
+  --space-1:    4px;
+  --space-1_5:  6px;
+  --space-2:    8px;
+  --space-2_5:  10px;
+  --space-3:    12px;
+  --space-4:    16px;
+  --space-5:    20px;
+  --space-6:    24px;
+  --space-7:    28px;
+  --space-8:    32px;
+  --space-10:   40px;
+  --space-12:   48px;
+  --space-14:   56px;
+  --space-16:   64px;
+  --space-20:   80px;
+  --space-24:   96px;
+  --space-32:   128px;
+
+  /* ── Border Radius ────────────────────────────────────── */
+  --radius-none: 0px;
+  --radius-xs:   2px;
+  --radius-sm:   4px;
+  --radius-md:   8px;
+  --radius-lg:   12px;
+  --radius-xl:   16px;
+  --radius-2xl:  20px;
+  --radius-3xl:  24px;
+  --radius-full: 9999px;
+
+  /* ── Shadows ──────────────────────────────────────────── */
+  --shadow-xs:   0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --shadow-sm:   0 1px 3px 0 rgb(0 0 0 / 0.10), 0 1px 2px -1px rgb(0 0 0 / 0.10);
+  --shadow-md:   0 4px 6px -1px rgb(0 0 0 / 0.10), 0 2px 4px -2px rgb(0 0 0 / 0.10);
+  --shadow-lg:   0 10px 15px -3px rgb(0 0 0 / 0.10), 0 4px 6px -4px rgb(0 0 0 / 0.10);
+  --shadow-xl:   0 20px 25px -5px rgb(0 0 0 / 0.10), 0 8px 10px -6px rgb(0 0 0 / 0.10);
+  --shadow-2xl:  0 25px 50px -12px rgb(0 0 0 / 0.25);
+  --shadow-none: 0 0 #0000;
+
+  /* ── Typography: Font Families ────────────────────────── */
+  --font-display: 'Noto Naskh Arabic', 'Cairo', 'Segoe UI', system-ui, sans-serif;
+  --font-body:    'IBM Plex Sans Arabic', 'Cairo', 'Segoe UI', system-ui, sans-serif;
+  --font-mono:    'JetBrains Mono', 'Fira Code', 'Courier New', monospace;
+
+  /* ── Typography: Sizes ────────────────────────────────── */
+  --text-xs:   0.75rem;
+  --text-sm:   0.875rem;
+  --text-base: 1rem;
+  --text-lg:   1.125rem;
+  --text-xl:   1.25rem;
+  --text-2xl:  1.5rem;
+  --text-3xl:  1.875rem;
+  --text-4xl:  2.25rem;
+  --text-5xl:  3rem;
+
+  /* ── Typography: Weights ──────────────────────────────── */
+  --font-normal:    400;
+  --font-medium:    500;
+  --font-semibold:  600;
+  --font-bold:      700;
+  --font-extrabold: 800;
+
+  /* ── Typography: Line Heights ─────────────────────────── */
+  --leading-tight:   1.25;
+  --leading-snug:    1.375;
+  --leading-normal:  1.5;
+  --leading-relaxed: 1.625;
+  --leading-loose:   2.0;
+
+  /* ── Typography: Letter Spacing ───────────────────────── */
+  --tracking-tighter: -0.05em;
+  --tracking-tight:   -0.025em;
+  --tracking-normal:  0em;
+  --tracking-wide:    0.025em;
+
+  /* ── Motion ───────────────────────────────────────────── */
+  --duration-fast:    100ms;
+  --duration-normal:  200ms;
+  --duration-slow:    300ms;
+  --duration-slower:  500ms;
+  --ease-default:     cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-in:          cubic-bezier(0.4, 0, 1, 1);
+  --ease-out:         cubic-bezier(0, 0, 0.2, 1);
+  --ease-spring:      cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+
+/* ============================================================
+ * LAYER 2: SEMANTIC TOKENS (Light Mode)
+ * ============================================================ */
+
+:root {
+  /* ── Brand ────────────────────────────────────────────── */
+  --color-primary:         var(--color-emerald-600);
+  --color-primary-hover:   var(--color-emerald-700);
+  --color-primary-active:  var(--color-emerald-800);
+  --color-primary-subtle:  var(--color-emerald-50);
+  --color-primary-muted:   var(--color-emerald-100);
+
+  --color-accent:          var(--color-gold-400);
+  --color-accent-hover:    var(--color-gold-500);
+  --color-accent-subtle:   var(--color-gold-50);
+  --color-accent-muted:    var(--color-gold-100);
+
+  /* ── Surfaces ─────────────────────────────────────────── */
+  --surface-page:        var(--color-slate-50);
+  --surface-raised:      var(--color-white);
+  --surface-overlay:     var(--color-white);
+  --surface-sunken:      var(--color-slate-100);
+  --surface-dark:        var(--color-slate-900);
+  --surface-dark-raised: var(--color-slate-800);
+
+  /* ── Text ─────────────────────────────────────────────── */
+  --text-primary:    var(--color-slate-900);
+  --text-secondary:  var(--color-slate-600);
+  --text-tertiary:   var(--color-slate-400);
+  --text-disabled:   var(--color-slate-300);
+  --text-inverse:    var(--color-white);
+  --text-brand:      var(--color-emerald-700);
+  --text-accent:     var(--color-gold-700);
+
+  /* ── Borders ──────────────────────────────────────────── */
+  --border-default:  var(--color-slate-200);
+  --border-subtle:   var(--color-slate-100);
+  --border-strong:   var(--color-slate-300);
+  --border-brand:    var(--color-emerald-500);
+  --border-focus:    var(--color-emerald-400);
+
+  /* ── Status ───────────────────────────────────────────── */
+  --status-success:         var(--color-emerald-600);
+  --status-success-bg:      var(--color-emerald-50);
+  --status-success-border:  var(--color-emerald-200);
+  --status-warning:         var(--color-gold-600);
+  --status-warning-bg:      var(--color-gold-50);
+  --status-warning-border:  var(--color-gold-200);
+  --status-error:           var(--color-red-600);
+  --status-error-bg:        var(--color-red-50);
+  --status-error-border:    var(--color-red-100);
+  --status-info:            var(--color-blue-600);
+  --status-info-bg:         var(--color-blue-50);
+  --status-info-border:     var(--color-blue-100);
+
+  /* ── Role Colors ──────────────────────────────────────── */
+  --role-super-admin:  var(--color-red-600);
+  --role-admin:        var(--color-blue-600);
+  --role-supervisor:   var(--color-gold-600);
+  --role-teacher:      var(--color-emerald-600);
+  --role-student:      var(--color-slate-600);
+
+  /* ── Attendance Status Colors ─────────────────────────── */
+  --attendance-present: var(--color-emerald-600);
+  --attendance-absent:  var(--color-red-600);
+  --attendance-late:    var(--color-gold-600);
+  --attendance-excused: var(--color-blue-600);
+
+  /* ── Semantic Spacing ─────────────────────────────────── */
+  --spacing-section-y: var(--space-16);
+  --spacing-card-x:    var(--space-6);
+  --spacing-card-y:    var(--space-5);
+  --spacing-input-x:   var(--space-4);
+  --spacing-input-y:   var(--space-3);
+
+  /* ── Semantic Radius ──────────────────────────────────── */
+  --radius-card:    var(--radius-xl);
+  --radius-button:  var(--radius-lg);
+  --radius-input:   var(--radius-md);
+  --radius-badge:   var(--radius-full);
+  --radius-dialog:  var(--radius-2xl);
+
+  /* ── Semantic Shadows ─────────────────────────────────── */
+  --shadow-card:    var(--shadow-sm);
+  --shadow-popover: var(--shadow-lg);
+  --shadow-dialog:  var(--shadow-2xl);
+
+  /* ── Semantic Font ────────────────────────────────────── */
+  --font-heading:   var(--font-display);
+  --font-body-sem:  var(--font-body);
+
+  /* ── Motion Semantic ──────────────────────────────────── */
+  --motion-ui:       var(--duration-normal);
+  --motion-enter:    var(--duration-slow);
+  --motion-exit:     var(--duration-fast);
+  --motion-ease:     var(--ease-default);
+  --motion-spring:   var(--ease-spring);
+}
+
+
+/* ============================================================
+ * LAYER 2b: DARK MODE (via media query AND .dark class)
+ * ============================================================ */
+
+@media (prefers-color-scheme: dark) { :root:not(.light) { --ds-dark: 1; } }
+.dark { --ds-dark: 1; }
+
+:root:has(--ds-dark),
+.dark {
+  --surface-page:        var(--color-slate-950);
+  --surface-raised:      var(--color-slate-900);
+  --surface-overlay:     var(--color-slate-800);
+  --surface-sunken:      var(--color-slate-800);
+  --surface-dark:        var(--color-slate-950);
+  --surface-dark-raised: var(--color-slate-900);
+
+  --text-primary:    var(--color-slate-50);
+  --text-secondary:  var(--color-slate-300);
+  --text-tertiary:   var(--color-slate-500);
+  --text-disabled:   var(--color-slate-600);
+
+  --border-default:  var(--color-slate-700);
+  --border-subtle:   var(--color-slate-800);
+  --border-strong:   var(--color-slate-600);
+
+  --color-primary-subtle: var(--color-emerald-950);
+  --color-primary-muted:  var(--color-emerald-900);
+  --color-accent-subtle:  var(--color-gold-900);
+  --color-accent-muted:   var(--color-gold-800);
+
+  --status-success-bg:    var(--color-emerald-950);
+  --status-warning-bg:    var(--color-gold-900);
+  --status-error-bg:      var(--color-red-700);
+  --status-info-bg:       var(--color-blue-700);
+
+  --shadow-card:    0 1px 3px 0 rgb(0 0 0 / 0.40), 0 1px 2px -1px rgb(0 0 0 / 0.40);
+  --shadow-popover: 0 10px 15px -3px rgb(0 0 0 / 0.50), 0 4px 6px -4px rgb(0 0 0 / 0.50);
+  --shadow-dialog:  0 25px 50px -12px rgb(0 0 0 / 0.70);
+}
+
+
+/* ============================================================
+ * LAYER 3: COMPONENT TOKENS
+ * ============================================================ */
+
+:root {
+  /* ── Button: Primary ──────────────────────────────────── */
+  --btn-primary-bg:          var(--color-primary);
+  --btn-primary-bg-hover:    var(--color-primary-hover);
+  --btn-primary-bg-active:   var(--color-primary-active);
+  --btn-primary-bg-disabled: var(--color-slate-200);
+  --btn-primary-text:        var(--text-inverse);
+  --btn-primary-text-dis:    var(--text-tertiary);
+  --btn-primary-shadow:      var(--shadow-sm);
+  --btn-primary-shadow-h:    var(--shadow-md);
+  --btn-radius:              var(--radius-button);
+
+  /* ── Button: Secondary ────────────────────────────────── */
+  --btn-secondary-bg:        var(--surface-raised);
+  --btn-secondary-bg-hover:  var(--surface-sunken);
+  --btn-secondary-text:      var(--text-primary);
+  --btn-secondary-border:    var(--border-strong);
+
+  /* ── Button: Ghost ────────────────────────────────────── */
+  --btn-ghost-bg:       transparent;
+  --btn-ghost-bg-hover: var(--surface-sunken);
+  --btn-ghost-text:     var(--text-primary);
+
+  /* ── Button: Danger ───────────────────────────────────── */
+  --btn-danger-bg:       var(--status-error);
+  --btn-danger-bg-hover: var(--color-red-700);
+  --btn-danger-text:     var(--text-inverse);
+
+  /* ── Button: Sizes ────────────────────────────────────── */
+  --btn-sm-px:   var(--space-3);
+  --btn-sm-py:   var(--space-1_5);
+  --btn-sm-text: var(--text-sm);
+  --btn-md-px:   var(--space-5);
+  --btn-md-py:   var(--space-2_5);
+  --btn-md-text: var(--text-base);
+  --btn-lg-px:   var(--space-7);
+  --btn-lg-py:   var(--space-3);
+  --btn-lg-text: var(--text-lg);
+
+  /* ── Card ─────────────────────────────────────────────── */
+  --card-bg:     var(--surface-raised);
+  --card-border: var(--border-subtle);
+  --card-radius: var(--radius-card);
+  --card-shadow: var(--shadow-card);
+  --card-px:     var(--spacing-card-x);
+  --card-py:     var(--spacing-card-y);
+
+  /* ── Input ────────────────────────────────────────────── */
+  --input-bg:          var(--surface-raised);
+  --input-bg-disabled: var(--surface-sunken);
+  --input-border:      var(--border-default);
+  --input-border-foc:  var(--border-focus);
+  --input-border-err:  var(--status-error);
+  --input-text:        var(--text-primary);
+  --input-placeholder: var(--text-tertiary);
+  --input-radius:      var(--radius-input);
+  --input-px:          var(--spacing-input-x);
+  --input-py:          var(--spacing-input-y);
+
+  /* ── Badge ────────────────────────────────────────────── */
+  --badge-radius: var(--radius-badge);
+  --badge-font:   var(--text-xs);
+  --badge-weight: var(--font-semibold);
+
+  --badge-neutral-bg:     var(--surface-sunken);
+  --badge-neutral-text:   var(--text-secondary);
+  --badge-neutral-border: var(--border-default);
+
+  --badge-success-bg:     var(--status-success-bg);
+  --badge-success-text:   var(--status-success);
+  --badge-success-border: var(--status-success-border);
+
+  --badge-warning-bg:     var(--status-warning-bg);
+  --badge-warning-text:   var(--status-warning);
+  --badge-warning-border: var(--status-warning-border);
+
+  --badge-danger-bg:      var(--status-error-bg);
+  --badge-danger-text:    var(--status-error);
+  --badge-danger-border:  var(--status-error-border);
+
+  --badge-info-bg:        var(--status-info-bg);
+  --badge-info-text:      var(--status-info);
+  --badge-info-border:    var(--status-info-border);
+
+  /* ── Sidebar ──────────────────────────────────────────── */
+  --sidebar-bg:           var(--surface-dark);
+  --sidebar-item-text:    var(--text-inverse);
+  --sidebar-item-hover:   var(--color-slate-700);
+  --sidebar-item-active:  var(--color-emerald-700);
+  --sidebar-item-accent:  var(--color-accent);
+  --sidebar-width:        280px;
+  --sidebar-width-sm:     72px;
+
+  /* ── Header ───────────────────────────────────────────── */
+  --header-bg:     var(--surface-raised);
+  --header-border: var(--border-subtle);
+  --header-height: 64px;
+  --header-shadow: var(--shadow-sm);
+
+  /* ── Data Table ───────────────────────────────────────── */
+  --table-header-bg:   var(--surface-sunken);
+  --table-header-text: var(--text-secondary);
+  --table-row-bg:      var(--surface-raised);
+  --table-row-alt:     var(--surface-page);
+  --table-row-hover:   var(--color-primary-subtle);
+  --table-border:      var(--border-subtle);
+  --table-cell-px:     var(--space-4);
+  --table-cell-py:     var(--space-3);
+
+  /* ── Dialog ───────────────────────────────────────────── */
+  --dialog-bg:      var(--surface-overlay);
+  --dialog-radius:  var(--radius-dialog);
+  --dialog-shadow:  var(--shadow-dialog);
+  --dialog-overlay: rgb(0 0 0 / 0.5);
+
+  /* ── Avatar ───────────────────────────────────────────── */
+  --avatar-radius:  var(--radius-full);
+  --avatar-bg:      var(--color-primary-muted);
+  --avatar-text:    var(--color-primary);
+}

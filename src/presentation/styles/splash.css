@@ -1,0 +1,208 @@
+.am-splash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  direction: rtl;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+/* Split warm-ivory frosted curtains (no center seam line) */
+.am-splash-curtain {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  background: linear-gradient(180deg, rgba(253, 251, 245, 0.96) 0%, rgba(247, 242, 229, 0.97) 58%, rgba(241, 234, 216, 0.98) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+  transition: transform 0.85s cubic-bezier(0.77, 0, 0.175, 1);
+  will-change: transform;
+}
+
+.am-splash-curtain-right {
+  right: 0;
+}
+
+.am-splash-curtain-left {
+  left: 0;
+}
+
+.am-splash.is-exiting .am-splash-curtain-right {
+  transform: translate3d(100%, 0, 0);
+}
+
+.am-splash.is-exiting .am-splash-curtain-left {
+  transform: translate3d(-100%, 0, 0);
+}
+
+.am-splash.is-exiting {
+  pointer-events: none;
+}
+
+.am-splash.is-exiting .am-splash-stage {
+  opacity: 0;
+  transform: scale(0.96);
+  transition:
+    opacity 0.35s ease,
+    transform 0.45s cubic-bezier(0.22, 0.61, 0.36, 1);
+}
+
+/* Soft warm ambient glow behind centerpiece */
+.am-splash-glow {
+  position: absolute;
+  width: 560px;
+  height: 560px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(198, 163, 93, 0.18) 0%, rgba(13, 74, 50, 0.05) 42%, transparent 68%);
+  pointer-events: none;
+  z-index: 1;
+  transition: opacity 0.4s ease;
+}
+
+.am-splash.is-exiting .am-splash-glow {
+  opacity: 0;
+}
+
+.am-splash-stage {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 24px;
+  max-width: 460px;
+}
+
+.am-splash-mark-mask {
+  overflow: hidden;
+  padding: 4px;
+}
+
+.am-splash-mark {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: amSplashClipUp 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.am-splash-title-mask {
+  overflow: hidden;
+  margin-top: 18px;
+}
+
+.am-splash-title {
+  margin: 0;
+  font-family: 'Noto Naskh Arabic', 'Cairo', serif;
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.3;
+  background: linear-gradient(110deg, #0d4a32 22%, #9a742c 48%, #0d4a32 74%);
+  background-size: 220% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation:
+    amSplashSlideUp 0.75s 0.12s cubic-bezier(0.22, 0.61, 0.36, 1) both,
+    amSplashShimmer 2.4s 0.4s ease-in-out infinite;
+}
+
+.am-splash-motto {
+  margin: 10px 0 0;
+  font-family: 'Noto Naskh Arabic', 'Cairo', serif;
+  font-size: clamp(15px, 1.5vw, 19px);
+  font-weight: 600;
+  color: #744d04;
+  animation: amSplashFade 0.65s 0.28s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.am-splash-seam {
+  width: 200px;
+  height: 1.5px;
+  margin-top: 22px;
+  background: linear-gradient(90deg, transparent, #b5975b, transparent);
+  transform-origin: center;
+  animation: amSplashSeam 1.3s 0.15s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+.am-splash-counter {
+  margin-top: 10px;
+  font-family: 'IBM Plex Sans Arabic', monospace;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  color: #0d4a32;
+  opacity: 0.78;
+  font-variant-numeric: tabular-nums;
+  animation: amSplashFade 0.5s 0.25s cubic-bezier(0.22, 0.61, 0.36, 1) both;
+}
+
+@keyframes amSplashClipUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 26px, 0) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes amSplashSlideUp {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 100%, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes amSplashFade {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes amSplashSeam {
+  from {
+    opacity: 0;
+    transform: scaleX(0);
+  }
+  to {
+    opacity: 1;
+    transform: scaleX(1);
+  }
+}
+
+@keyframes amSplashShimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .am-splash-curtain {
+    transition: opacity 0.25s ease;
+  }
+  .am-splash-mark,
+  .am-splash-title,
+  .am-splash-motto,
+  .am-splash-seam,
+  .am-splash-counter {
+    animation: none !important;
+  }
+}

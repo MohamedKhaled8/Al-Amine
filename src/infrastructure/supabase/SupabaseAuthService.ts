@@ -77,7 +77,9 @@ export class SupabaseAuthService implements IAuthService {
     id: 'supabase' as const,
     label: 'Supabase Auth',
     isDemo: false,
-    requiresEmailVerification: true,
+    // "Confirm email" is switched off in the project's Auth settings: sign-up
+    // returns a session and the user lands on their home page straight away.
+    requiresEmailVerification: false,
   };
 
   public async signIn(input: SignInInput): Promise<Result<AuthSessionDTO, AppError>> {

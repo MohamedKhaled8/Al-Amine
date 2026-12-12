@@ -1,5 +1,6 @@
 import { env } from '../config/env';
 import * as mock from '../mock/mockStore';
+import { getSupabaseClient } from '../supabase/supabaseClient';
 import type { QueryOptions, Row } from '../mock/mockStore';
 
 /**
@@ -10,6 +11,10 @@ import type { QueryOptions, Row } from '../mock/mockStore';
  * written to the server database (`/api/data`), and polled so changes made on
  * another device show up within seconds. Monthly reports are computed from the
  * real attendance and payment rows instead of fixed demo numbers.
+ *
+ * With Supabase (`VITE_AUTH_PROVIDER=supabase`, or URL + anon key set) the
+ * same collections live in `public.app_records` and files in the public
+ * `library` Storage bucket (migration 0004), guarded by the same role rules.
  *
  * Only the explicit demo provider (`VITE_AUTH_PROVIDER=demo`) keeps the old
  * browser-only demo dataset.
@@ -35,14 +40,22 @@ export type CollectionName = ServerCollection | DerivedCollection | 'users' | 'l
 
 const POLL_MS = 8000;
 
-function useServer(): boolean {
+type Backend = 'local' | 'supabase' | 'off';
+
+function pickBackend(): Backend {
   const explicit = env.authProvider;
-  if (explicit === 'demo' || explicit === 'supabase') return false;
-  if (explicit === 'local') return true;
-  return !(env.supabaseUrl && env.supabaseAnonKey);
+  const hasSupabase = Boolean(env.supabaseUrl && env.supabaseAnonKey);
+  if (explicit === 'demo') return 'off';
+  if (explicit === 'local') return 'local';
+  if (explicit === 'supabase') return hasSupabase ? 'supabase' : 'off';
+  return hasSupabase ? 'supabase' : 'local';
 }
 
-export const LIVE_MODE = useServer();
+export const BACKEND: Backend = pickBackend();
+export const LIVE_MODE = BACKEND !== 'off';
+const SUPABASE = BACKEND === 'supabase';
+const BUCKET = 'library';
+const RECORDS = 'app_records';
 
 const isServer = (name: string): name is ServerCollection =>
   LIVE_MODE && (SERVER_COLLECTIONS as readonly string[]).includes(name);
@@ -129,8 +142,70 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   return payload as T;
 }
 
+/* -------------------------------------------------------------- supabase */
+
+// app_records is newer than the generated Database types, so it is queried untyped.
+const sb = (): any => getSupabaseClient();
+
+function sbFail(error: { message?: string; code?: string } | null, fallback: string): never {
+  const raw = error?.message ?? '';
+  if (/row-level security|permission denied|not authorized|Unauthorized/i.test(raw) || error?.code === '42501') {
+    throw new StoreError('ليست لديك صلاحية لتنفيذ هذه العملية.');
+  }
+  if (/app_records|app_data_version|does not exist|schema cache/i.test(raw)) {
+    throw new StoreError('جداول البيانات غير موجودة على Supabase بعد — شغّل ملف الترحيل 0004.');
+  }
+  if (/Failed to fetch|NetworkError|network/i.test(raw)) {
+    throw new StoreError('تعذّر الاتصال بالخادم. تحقق من الاتصال وحاول مرة أخرى.');
+  }
+  throw new StoreError(fallback);
+}
+
+async function sbVersion(): Promise<number> {
+  const { data: v, error } = await sb().rpc('app_data_version');
+  if (error) sbFail(error, 'تعذّر قراءة حالة البيانات.');
+  return Number(v) || 0;
+}
+
+async function sbSnapshot(): Promise<{ version: number; collections: Record<string, Row[]> }> {
+  const version = await sbVersion();
+  const collections: Record<string, Row[]> = {};
+  const PAGE = 1000;
+  for (let from = 0; ; from += PAGE) {
+    const { data: rows, error } = await sb()
+      .from(RECORDS)
+      .select('collection,id,data,created_at')
+      .order('created_at', { ascending: false })
+      .order('id', { ascending: true })
+      .range(from, from + PAGE - 1);
+    if (error) sbFail(error, 'تعذّر تحميل البيانات.');
+    (rows ?? []).forEach((r: { collection: string; id: string; data: Row }) => {
+      (collections[r.collection] ??= []).push({ ...(r.data ?? {}), id: r.id });
+    });
+    if (!rows || rows.length < PAGE) break;
+  }
+  return { version, collections };
+}
+
+async function sbAccessToken(): Promise<string> {
+  const { data: s } = await sb().auth.getSession();
+  const token = s?.session?.access_token;
+  if (!token) throw new StoreError('انتهت الجلسة. سجّل الدخول مرة أخرى.');
+  return token;
+}
+
+/* ---------------------------------------------------------- shared loads */
+
+async function fetchSnapshot(): Promise<{ version: number; collections: Record<string, Row[]> }> {
+  return SUPABASE ? sbSnapshot() : api('/data');
+}
+
+async function fetchVersion(): Promise<number> {
+  return SUPABASE ? sbVersion() : (await api<{ version: number }>('/data/version')).version;
+}
+
 async function loadSnapshot(): Promise<void> {
-  const snap = await api<{ version: number; collections: Record<string, Row[]> }>('/data');
+  const snap = await fetchSnapshot();
   SERVER_COLLECTIONS.forEach((name) => {
     data[name] = Array.isArray(snap.collections?.[name]) ? snap.collections[name] : [];
   });
@@ -145,7 +220,7 @@ let syncUsers = 0;
 
 async function poll(): Promise<void> {
   try {
-    const { version } = await api<{ version: number }>('/data/version');
+    const version = await fetchVersion();
     if (version !== serverVersion) await loadSnapshot();
   } catch (error) {
     lastError = (error as StoreError).say ?? null;
@@ -384,6 +459,19 @@ export async function saveRows(name: CollectionName, values: readonly Row[], idF
   const snapshot = data[name];
   applyLocal(name, prepared);
   try {
+    if (SUPABASE) {
+      // a patch carries only changed fields: store the merged record
+      const before = new Map(snapshot.map((r) => [r.id, r]));
+      const full = prepared.map((row) => ({ ...(before.get(row.id) ?? {}), ...row }));
+      const { error } = await sb()
+        .from(RECORDS)
+        .upsert(full.map(({ id, ...rest }) => ({ collection: name, id: String(id), data: { ...rest, id } })), {
+          onConflict: 'collection,id',
+        });
+      if (error) sbFail(error, 'تعذّر حفظ البيانات.');
+      await afterWrite(await sbVersion());
+      return full;
+    }
     const res = await api<{ rows: Row[]; version: number }>(`/data/${name}`, {
       method: 'POST',
       body: JSON.stringify(prepared),
@@ -418,6 +506,12 @@ export async function deleteRow(name: CollectionName, id: string): Promise<boole
   data[name] = snapshot.filter((r) => r.id !== id);
   touch([name]);
   try {
+    if (SUPABASE) {
+      const { error } = await sb().from(RECORDS).delete().eq('collection', name).eq('id', id);
+      if (error) sbFail(error, 'تعذّر حذف السجل.');
+      await afterWrite(await sbVersion());
+      return true;
+    }
     const res = await api<{ ok: boolean; version: number }>(`/data/${name}/${encodeURIComponent(id)}`, {
       method: 'DELETE',
     });
@@ -454,6 +548,7 @@ export function uploadFile(
       size: file.size,
     });
   }
+  if (SUPABASE) return uploadToStorage(file, options);
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open('POST', `${env.authApiUrl || '/api'}/files`);
@@ -473,6 +568,71 @@ export function uploadFile(
       }
       if (xhr.status >= 200 && xhr.status < 300) resolve(payload as UploadedFile);
       else reject(new StoreError(payload?.error?.message || 'تعذّر رفع الملف.'));
+    };
+    xhr.onerror = () => reject(new StoreError('انقطع الاتصال أثناء رفع الملف.'));
+    xhr.send(file);
+  });
+}
+
+function safeSegment(value: string): string {
+  return value.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'file';
+}
+
+/**
+ * Uploads straight to the Supabase "library" bucket over its REST endpoint
+ * (XHR, so the progress bar still works) and returns the public URL.
+ */
+async function uploadToStorage(
+  file: File,
+  options: { folder?: string; onProgress?: (ratio: number) => void },
+): Promise<UploadedFile> {
+  const token = await sbAccessToken();
+  const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
+  const ext = (file.name.match(/\.[A-Za-z0-9]{1,8}$/)?.[0] ?? '').toLowerCase();
+  const month = new Date().toISOString().slice(0, 7);
+  const objectPath = `${safeSegment(options.folder || 'misc')}/${month}/${id}${ext}`;
+  const base = env.supabaseUrl.replace(/\/$/, '');
+  const encoded = objectPath.split('/').map(encodeURIComponent).join('/');
+
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open('POST', `${base}/storage/v1/object/${BUCKET}/${encoded}`);
+    xhr.setRequestHeader('Authorization', `Bearer ${token}`);
+    xhr.setRequestHeader('apikey', env.supabaseAnonKey);
+    xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+    xhr.setRequestHeader('x-upsert', 'false');
+    xhr.setRequestHeader('cache-control', 'max-age=31536000');
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) options.onProgress?.(e.loaded / e.total);
+    };
+    xhr.onload = () => {
+      if (xhr.status >= 200 && xhr.status < 300) {
+        resolve({
+          id,
+          url: `${base}/storage/v1/object/public/${BUCKET}/${encoded}`,
+          name: file.name,
+          mime: file.type,
+          size: file.size,
+        });
+        return;
+      }
+      let message = '';
+      try {
+        message = JSON.parse(xhr.responseText)?.message ?? '';
+      } catch {
+        /* ignore */
+      }
+      if (xhr.status === 413 || /maximum allowed size|too large/i.test(message)) {
+        reject(new StoreError('حجم الملف أكبر من الحد المسموح في مساحة التخزين على Supabase.'));
+      } else if (/mime type/i.test(message)) {
+        reject(new StoreError('نوع الملف غير مسموح — ارفع صوتاً أو فيديو أو صورة.'));
+      } else if (xhr.status === 403 || /row-level security|Unauthorized/i.test(message)) {
+        reject(new StoreError('ليست لديك صلاحية رفع الملفات.'));
+      } else if (/Bucket not found/i.test(message)) {
+        reject(new StoreError('مساحة التخزين «library» غير موجودة على Supabase — شغّل ملف الترحيل 0004.'));
+      } else {
+        reject(new StoreError('تعذّر رفع الملف.'));
+      }
     };
     xhr.onerror = () => reject(new StoreError('انقطع الاتصال أثناء رفع الملف.'));
     xhr.send(file);

@@ -317,7 +317,7 @@ export function MobileNav() {
 
   return (
     <>
-      <header className="panel-emerald sticky top-0 z-40 flex items-center justify-between border-b border-[#C6A35D]/30 px-4 pb-2.5 pt-[calc(0.6rem+env(safe-area-inset-top,0px))] lg:hidden">
+      <header className="panel-emerald sticky top-0 z-40 flex !h-auto min-h-[60px] w-full items-center justify-between border-b border-[#C6A35D]/30 px-4 py-2.5 pt-[calc(0.6rem+env(safe-area-inset-top,0px))] lg:hidden">
         <BrandLockup size={34} tone="light" />
         <button
           type="button"

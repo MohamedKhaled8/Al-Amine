@@ -194,6 +194,25 @@
   }
 }
 
+@media (max-width: 480px) {
+  .am-splash-stage {
+    padding: 20px 18px;
+    max-width: 100%;
+  }
+
+  .am-splash-title {
+    font-size: clamp(24px, 7.2vw, 30px);
+  }
+
+  .am-splash-motto {
+    font-size: 14.5px;
+  }
+
+  .am-splash-seam {
+    width: 160px;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .am-splash-curtain {
     transition: opacity 0.25s ease;

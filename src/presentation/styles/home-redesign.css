@@ -1880,6 +1880,366 @@
   background: #0d4a32;
 }
 
+/* ==========================================================================
+   Comprehensive Adaptive Mobile Responsive Layer (Zero Desktop UI Changes)
+   ========================================================================== */
+@media (max-width: 991.98px) {
+  .zad-page .container {
+    padding-inline: 18px;
+  }
+
+  .zad-page .our-program,
+  .zad-page .program-plan {
+    padding: 60px 0 !important;
+  }
+
+  .zad-page .hadith {
+    padding: 58px 0 !important;
+  }
+
+  .zad-page .faq {
+    padding: 54px 0 72px !important;
+  }
+}
+
+@media (max-width: 767.98px) {
+  /* Single-row compact mobile header */
+  .zad-page .am-nav-shell {
+    position: relative;
+  }
+
+  .zad-page .am-nav-row {
+    flex-wrap: nowrap !important;
+    min-height: 64px !important;
+    padding-top: 8px !important;
+    padding-bottom: 8px !important;
+    gap: 8px !important;
+  }
+
+  .zad-page .am-brand-link {
+    min-width: 0;
+    flex: 1 1 auto;
+  }
+
+  .zad-page .am-brand-link > div {
+    gap: 8px !important;
+  }
+
+  .zad-page .am-brand-link svg {
+    width: 34px !important;
+    height: 34px !important;
+    flex-shrink: 0;
+  }
+
+  .zad-page .am-brand-link .font-display {
+    font-size: 0.98rem !important;
+    line-height: 1.2 !important;
+    white-space: nowrap;
+  }
+
+  .zad-page .am-brand-link .font-display + div {
+    font-size: 8.5px !important;
+    margin-top: 1px !important;
+    letter-spacing: 0.04em !important;
+    white-space: nowrap;
+  }
+
+  .zad-page .am-nav-actions {
+    gap: 8px !important;
+    flex-shrink: 0;
+    margin-inline-start: 0 !important;
+  }
+
+  .zad-page .am-login-btn {
+    height: 36px !important;
+    padding: 0 11px !important;
+    font-size: 12px !important;
+    gap: 5px !important;
+    border-radius: 9px !important;
+  }
+
+  .zad-page .am-login-btn svg {
+    width: 14px;
+    height: 14px;
+  }
+
+  .zad-page .am-menu-toggle {
+    width: 38px !important;
+    height: 38px !important;
+    border-radius: 9px !important;
+    flex-shrink: 0;
+  }
+
+  /* Overlay dropdown drawer so it never stretches header row height */
+  .zad-page .am-nav {
+    position: absolute !important;
+    top: 100% !important;
+    inset-inline: 0 !important;
+    z-index: 1005 !important;
+    width: 100% !important;
+    padding: 10px 14px 14px !important;
+    box-shadow: 0 22px 42px -20px rgba(4, 35, 26, 0.35);
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+  }
+
+  /* Hero mobile tuning */
+  .zad-page .am-hero-backdrop {
+    height: clamp(195px, 52vw, 250px) !important;
+  }
+
+  .zad-page .am-hero-inner {
+    padding: 4px 16px 20px !important;
+  }
+
+  .zad-page .am-hero-headline {
+    font-size: clamp(28px, 7.6vw, 38px) !important;
+    line-height: 1.28 !important;
+  }
+
+  .zad-page .am-hero-sub {
+    font-size: 13.5px !important;
+    margin-top: 6px !important;
+  }
+
+  .zad-page .am-hero-lede {
+    font-size: 13.5px !important;
+    line-height: 1.72 !important;
+    padding: 12px 14px !important;
+    margin-top: 14px !important;
+  }
+
+  .zad-page .am-hero-actions {
+    gap: 10px !important;
+    margin-top: 16px !important;
+  }
+
+  .zad-page .am-hero-btn {
+    flex: 1 1 0;
+    min-width: 140px;
+    height: 44px !important;
+    padding: 0 14px !important;
+    font-size: 13.5px !important;
+  }
+
+  .zad-page .am-hero-bar-wrap {
+    padding: 0 14px 20px !important;
+  }
+
+  .zad-page .am-hero-bar {
+    padding: 12px 10px !important;
+    gap: 6px 4px !important;
+  }
+
+  .zad-page .am-hero-bar-item {
+    padding: 6px 8px !important;
+    gap: 9px !important;
+  }
+
+  .zad-page .am-hero-bar-label {
+    white-space: normal !important;
+    font-size: 11px !important;
+  }
+
+  /* About section */
+  .zad-page .cover-about {
+    padding: 36px 0 !important;
+  }
+
+  .zad-page .title-home {
+    font-size: 21px !important;
+    line-height: 1.45 !important;
+  }
+
+  .zad-page .paragraph-zad {
+    font-size: 14.5px !important;
+    line-height: 1.85 !important;
+  }
+
+  /* Subjects slider */
+  .zad-page .our-program {
+    padding: 46px 0 !important;
+  }
+
+  .zad-page .our-program .courses-slider {
+    margin-top: 24px !important;
+  }
+
+  .zad-page .zad-courses-grid {
+    padding: 10px 16px 18px !important;
+    gap: 14px !important;
+  }
+
+  .zad-page .zad-courses-grid .swiper-slide {
+    flex: 0 0 min(80vw, 276px) !important;
+  }
+
+  .zad-page .our-program .slider-controler {
+    margin-top: 14px !important;
+    gap: 10px !important;
+  }
+
+  .zad-page .our-program .slider-controler .slider-arrow {
+    width: 44px !important;
+    height: 44px !important;
+  }
+
+  /* Hadith section */
+  .zad-page .hadith {
+    padding: 44px 0 !important;
+  }
+
+  .zad-page .hadith .box .hadith-text {
+    font-size: clamp(20px, 5.5vw, 27px) !important;
+    line-height: 1.72 !important;
+  }
+
+  .zad-page .hadith .box .paragraph-zad {
+    font-size: 13.5px !important;
+  }
+
+  .zad-page .am-hadith-dots {
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  /* Program plan steps */
+  .zad-page .program-plan {
+    padding: 46px 0 !important;
+  }
+
+  .zad-page .program-plan .plan-step {
+    margin-top: 28px !important;
+  }
+
+  .zad-page .program-plan .plan-step .box {
+    width: 100% !important;
+    margin: 0 0 16px !important;
+    padding: 16px 18px !important;
+    border-radius: 20px !important;
+    display: flex !important;
+    align-items: center !important;
+    gap: 12px !important;
+  }
+
+  .zad-page .program-plan .plan-step .box .content {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+    padding: 0 !important;
+  }
+
+  .zad-page .program-plan .plan-step .box .content .row {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    align-items: center !important;
+    margin: 0 !important;
+    gap: 12px;
+  }
+
+  .zad-page .program-plan .plan-step .box .content .row > [class*='col-'] {
+    width: auto !important;
+    flex: 0 0 auto !important;
+    padding: 0 !important;
+  }
+
+  .zad-page .program-plan .plan-step .box .content .row > [class*='col-']:last-child {
+    flex: 1 1 auto !important;
+    min-width: 0 !important;
+  }
+
+  .zad-page .program-plan .plan-step .box .content .icon img {
+    width: 34px !important;
+    height: 34px !important;
+  }
+
+  .zad-page .program-plan .plan-step .box .content .text h5 {
+    font-size: 15.5px !important;
+    margin-bottom: 4px !important;
+  }
+
+  .zad-page .program-plan .plan-step .box .content .text span {
+    font-size: 13.5px !important;
+    line-height: 1.55 !important;
+    display: block;
+  }
+
+  .zad-page .program-plan .plan-step .box .number {
+    flex: 0 0 auto !important;
+    font-size: 20px !important;
+    padding: 0 !important;
+  }
+
+  .zad-page .program-plan .plan-step .box .number::after {
+    display: none !important;
+  }
+
+  /* FAQ section */
+  .zad-page .faq {
+    padding: 44px 0 56px !important;
+  }
+
+  .zad-page .faq .zad-accordion {
+    margin-top: 22px !important;
+  }
+
+  .zad-page .faq .accordion-button {
+    padding: 14px 12px !important;
+    font-size: 14.5px !important;
+    line-height: 1.55 !important;
+    gap: 10px;
+  }
+
+  .zad-page .faq .accordion-button .accordion-icon {
+    width: 28px !important;
+    height: 28px !important;
+    padding: 0 !important;
+    flex-shrink: 0;
+  }
+
+  .zad-page .faq .accordion-body {
+    padding: 0 14px 14px !important;
+    font-size: 13.5px !important;
+    line-height: 1.75 !important;
+  }
+
+  /* Footer */
+  .zad-page footer {
+    padding: 40px 0 24px !important;
+  }
+
+  .zad-page footer .box-footer {
+    margin-top: 24px !important;
+  }
+
+  .zad-page footer .nav-link {
+    padding: 5px 0 !important;
+    font-size: 14px !important;
+  }
+
+  .zad-page footer .copy {
+    flex-direction: column !important;
+    text-align: center !important;
+    gap: 10px !important;
+    margin-top: 24px !important;
+  }
+}
+
+@media (max-width: 390px) {
+  .zad-page .am-brand-link .font-display + div {
+    display: none !important;
+  }
+
+  .zad-page .am-hero-actions {
+    flex-direction: column !important;
+    align-items: stretch !important;
+  }
+
+  .zad-page .am-hero-btn {
+    width: 100% !important;
+    flex: none !important;
+  }
+}
+
 /* ── Signed-in user menu (replaces name + logout to keep the header on one line) ── */
 .zad-page .am-user {
   position: relative;

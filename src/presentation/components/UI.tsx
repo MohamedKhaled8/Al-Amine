@@ -18,7 +18,7 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 export function Card({ className = '', children, soft = false, ...rest }: CardProps) {
   return (
-    <div className={`${soft ? 'card-soft' : 'card-ornate'} ${className}`} {...rest}>
+    <div className={`${soft ? 'card-soft' : 'card-ornate'} min-w-0 max-w-full ${className}`} {...rest}>
       {children}
     </div>
   );

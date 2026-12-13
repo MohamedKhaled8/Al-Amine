@@ -6,6 +6,8 @@
 
 html, body {
   overscroll-behavior: none;
+  overflow-x: clip;
+  max-width: 100%;
 }
 
 :root {
@@ -250,9 +252,13 @@ input[type='range'] {
   inset: 0;
   z-index: 60;
   pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+  transition: visibility 320ms ease;
 }
 .side-drawer.is-open {
   pointer-events: auto;
+  visibility: visible;
 }
 .side-drawer-backdrop {
   position: absolute;

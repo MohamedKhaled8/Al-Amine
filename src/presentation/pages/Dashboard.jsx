@@ -297,7 +297,7 @@ export default function Dashboard() {
                 </span>
                 <span
                   dir="ltr"
-                  className="rounded-full border border-[#C6A35D]/30 bg-[#04241B]/35 px-2.5 py-1 text-[11px] text-[#E8DFC8]/85"
+                  className="max-w-full break-all rounded-full border border-[#C6A35D]/30 bg-[#04241B]/35 px-2.5 py-1 text-[11px] text-[#E8DFC8]/85"
                 >
                   {profile.email}
                 </span>
@@ -603,7 +603,7 @@ export default function Dashboard() {
 
       {/* ── accounts / roles / login activity (demo data) ─── */}
       <div className="mt-7 grid gap-4 xl:grid-cols-3">
-        <Card className="p-4 md:p-5 xl:col-span-2">
+        <Card className="min-w-0 overflow-hidden p-4 md:p-5 xl:col-span-2">
           <SectionTitle
             title="المستخدمون والأدوار"
             subtitle={`${fmt(users.length)} حساب تجريبي · ${fmt(activeUsers)} نشط · ${fmt(
@@ -611,7 +611,7 @@ export default function Dashboard() {
             )} بتوثيق ثنائي`}
             action={<Badge tone="gold">بيانات تجريبية</Badge>}
           />
-          <div className="-mx-1 overflow-x-auto">
+          <div className="w-full max-w-full overflow-x-auto">
             <table className="w-full min-w-[520px] border-separate border-spacing-y-1 text-right">
               <thead>
                 <tr className="text-[10.5px] uppercase tracking-wide text-[#9A8F7C]">

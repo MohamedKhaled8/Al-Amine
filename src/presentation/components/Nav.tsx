@@ -332,7 +332,13 @@ export function MobileNav() {
 
       <div className={`side-drawer lg:hidden ${open ? 'is-open' : ''}`} aria-hidden={!open}>
         <button type="button" className="side-drawer-backdrop" aria-label="إغلاق القائمة" onClick={() => setOpen(false)} tabIndex={open ? 0 : -1} />
-        <aside className="side-drawer-panel panel-emerald" role="dialog" aria-modal="true" aria-label="القائمة">
+        <aside
+          className="side-drawer-panel panel-emerald"
+          role="dialog"
+          aria-modal="true"
+          aria-label="القائمة"
+          hidden={!open}
+        >
           <button
             type="button"
             onClick={() => setOpen(false)}

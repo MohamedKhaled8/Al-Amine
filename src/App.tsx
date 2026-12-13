@@ -45,12 +45,12 @@ function PortalShell() {
   }, [userId]);
 
   return (
-    <div id="app-shell" dir="rtl" className="surface-ivory flex min-h-dvh text-[#332D24]">
+    <div id="app-shell" dir="rtl" className="surface-ivory flex min-h-dvh w-full max-w-full overflow-x-clip text-[#332D24]">
       <Sidebar />
       <div className="flex min-w-0 flex-1 flex-col">
       <MobileNav />
-      <main className="min-w-0 flex-1 px-4 py-5 md:px-8 md:py-7">
-        <div className="mx-auto max-w-[1440px]">
+      <main className="min-w-0 w-full flex-1 px-4 py-5 md:px-8 md:py-7">
+        <div className="mx-auto w-full min-w-0 max-w-[1440px]">
           <Outlet />
         </div>
       </main>

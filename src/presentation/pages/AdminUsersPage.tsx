@@ -182,8 +182,8 @@ export default function AdminUsersPage() {
                 note="جرّب كلمة بحث أخرى أو حدّث القائمة."
               />
             ) : (
-              <div className="-mx-1 overflow-x-auto">
-                <table className="w-full min-w-[780px] border-separate border-spacing-y-1.5 text-right">
+              <div className="-mx-1 w-full max-w-full overflow-x-auto">
+                <table className="w-full min-w-[720px] border-separate border-spacing-y-1.5 text-right">
                   <thead>
                     <tr className="text-[10.5px] uppercase tracking-wide text-[#9A8F7C]">
                       <th className="px-2 py-1 font-medium">المستخدم</th>

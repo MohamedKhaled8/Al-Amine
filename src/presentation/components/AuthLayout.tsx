@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import { BrandLockup } from './Brand';
@@ -12,23 +12,44 @@ export interface AuthLayoutProps {
 }
 
 export function AuthLayout({ title, subtitle, eyebrow, children }: AuthLayoutProps) {
+  const formRef = useRef<HTMLDivElement>(null);
+
+  // a short glow pulse on every keystroke (restarts the CSS animation)
+  useEffect(() => {
+    const root = formRef.current;
+    if (!root) return;
+    const onInput = (e: Event) => {
+      const el = e.target;
+      if (!(el instanceof HTMLInputElement)) return;
+      el.classList.remove('auth-typed');
+      void el.offsetWidth;
+      el.classList.add('auth-typed');
+    };
+    root.addEventListener('input', onInput);
+    return () => root.removeEventListener('input', onInput);
+  }, []);
+
   return (
-    <div dir="rtl" className="surface-ivory flex min-h-dvh flex-col lg:flex-row text-[#332D24]">
+    <div dir="rtl" className="auth-scope surface-ivory flex min-h-dvh flex-col lg:flex-row text-[#332D24]">
       {/* Right (RTL start): Educational Brand Panel */}
-      <aside className="relative hidden w-full flex-col justify-between overflow-hidden border-e border-[#C6A35D]/25 bg-[#073D2D] p-10 lg:flex lg:w-[44%] xl:w-[42%]">
+      <aside className="relative hidden w-full flex-col lg:sticky lg:top-0 lg:h-dvh justify-between overflow-hidden border-e border-[#C6A35D]/25 bg-[#073D2D] p-10 lg:flex lg:w-[44%] xl:w-[42%]">
+        {/* edge-to-edge photo over the upper part of the panel, melting into the green below;
+            positioned on the stand so the mushaf stays whole and is never zoomed in */}
         <img
           src="/images/login-academy.jpg"
           alt="أكاديمية الأمين للقرآن والعلوم الشرعية"
-          className="absolute inset-0 h-full w-full object-cover"
+          className="auth-hero-img absolute inset-x-0 top-0 h-[60%] w-full object-cover"
+          style={{ objectPosition: '80% 58%' }}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#04241B]/95 via-[#04241B]/45 to-[#04241B]/25" />
+        <div className="absolute inset-x-0 top-0 h-40 bg-gradient-to-b from-[#04241B]/85 to-transparent" />
+        <div className="pointer-events-none absolute inset-5 rounded-[22px] border border-[#C6A35D]/35" />
 
         <div className="relative z-10">
           <BrandLockup size={54} tone="light" />
           <GoldDivider className="mt-6 opacity-70" />
         </div>
 
-        <div className="relative z-10 my-auto max-w-md py-8">
+        <div className="relative z-10 mt-auto max-w-md pb-6 pt-8">
           <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.2em] text-[#C6A35D]">
             <Diamond />
             <span>أكاديمية الأمين للقرآن والعلوم الشرعية</span>
@@ -55,7 +76,7 @@ export function AuthLayout({ title, subtitle, eyebrow, children }: AuthLayoutPro
             <BrandLockup size={40} tone="dark" />
           </div>
 
-          <div className="card-ornate relative overflow-hidden p-6 sm:p-8 rise">
+          <div ref={formRef} className="card-ornate auth-card relative overflow-hidden p-6 sm:p-8 rise">
             <div className="relative z-10">
               <div className="flex items-center gap-2 text-[11px] font-medium tracking-[0.18em] text-[#9A8452]">
                 <Diamond />
@@ -64,7 +85,7 @@ export function AuthLayout({ title, subtitle, eyebrow, children }: AuthLayoutPro
               <h1 className="font-display mt-2 text-2xl font-bold text-[#0B4F3A]">{title}</h1>
               <p className="mt-1.5 text-[13px] leading-relaxed text-[#6E6453]">{subtitle}</p>
 
-              <GoldDivider className="my-5 opacity-60" />
+              <GoldDivider className="my-5 opacity-90" />
 
               {children}
             </div>

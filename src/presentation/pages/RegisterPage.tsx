@@ -1,6 +1,6 @@
 import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle2, Eye, EyeOff, MailCheck, UserPlus } from 'lucide-react';
+import { Check, CheckCircle2, Eye, EyeOff, GraduationCap, HeartHandshake, MailCheck, UserPlus } from 'lucide-react';
 import { useAuthStore } from '@application/state/useAuthStore';
 import { normalizePhone } from '@application/utils/phone';
 import { Email } from '@domain/value-objects/Email';
@@ -10,6 +10,18 @@ import { Btn, Field, Input } from '@presentation/components/UI';
 
 const PASSWORD_MIN_LENGTH = 10;
 
+type AccountType = 'student' | 'guardian';
+
+const ACCOUNT_TYPES: ReadonlyArray<{
+  value: AccountType;
+  title: string;
+  hint: string;
+  icon: typeof GraduationCap;
+}> = [
+  { value: 'student', title: 'طالب', hint: 'أتابع حلقاتي وحضوري ودروسي', icon: GraduationCap },
+  { value: 'guardian', title: 'ولي أمر', hint: 'أتابع حضور أبنائي ومستواهم', icon: HeartHandshake },
+];
+
 export default function RegisterPage() {
   const navigate = useNavigate();
   const setSession = useAuthStore((s) => s.setSession);
@@ -18,6 +30,8 @@ export default function RegisterPage() {
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [guardianPhone, setGuardianPhone] = useState('');
+  const [accountType, setAccountType] = useState<AccountType>('student');
+  const isGuardian = accountType === 'guardian';
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -46,7 +60,8 @@ export default function RegisterPage() {
       return;
     }
 
-    const parentPhone = normalizePhone(guardianPhone, 'رقم ولي الأمر');
+    // a guardian's own number is the guardian contact
+    const parentPhone = isGuardian ? ownPhone : normalizePhone(guardianPhone, 'رقم ولي الأمر');
     if ('error' in parentPhone) {
       setErrorMsg(parentPhone.error);
       return;
@@ -75,6 +90,7 @@ export default function RegisterPage() {
       password,
       phone: ownPhone.value,
       guardianPhone: parentPhone.value,
+      accountType,
     });
     setSubmitting(false);
 
@@ -148,10 +164,50 @@ export default function RegisterPage() {
           </div>
         )}
 
-        <Field label="الاسم الكامل">
+        <fieldset className="acct-picker">
+          <legend className="mb-2 text-[13px] font-semibold text-[#0B4F3A]">نوع الحساب</legend>
+          <div role="radiogroup" aria-label="نوع الحساب" className="grid grid-cols-2 gap-3">
+            {ACCOUNT_TYPES.map((type) => {
+              const Icon = type.icon;
+              const selected = accountType === type.value;
+              return (
+                <button
+                  key={type.value}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => setAccountType(type.value)}
+                  onKeyDown={(e) => {
+                    if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown') {
+                      e.preventDefault();
+                      setAccountType(type.value === 'student' ? 'guardian' : 'student');
+                      const sibling = (e.currentTarget.parentElement?.querySelectorAll('button') ?? [])[
+                        type.value === 'student' ? 1 : 0
+                      ] as HTMLButtonElement | undefined;
+                      sibling?.focus();
+                    }
+                  }}
+                  tabIndex={selected ? 0 : -1}
+                  className={`acct-card ${selected ? 'is-selected' : ''}`}
+                >
+                  <span className="acct-check" aria-hidden="true">
+                    <Check className="h-3.5 w-3.5" strokeWidth={3} />
+                  </span>
+                  <span className="acct-icon" aria-hidden="true">
+                    <Icon className="h-7 w-7" strokeWidth={1.7} />
+                  </span>
+                  <span className="font-display text-[16px] font-bold">{type.title}</span>
+                  <span className="text-[11.5px] leading-snug text-[#6E6453]">{type.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </fieldset>
+
+        <Field label={isGuardian ? 'اسم ولي الأمر' : 'الاسم الكامل'}>
           <Input
             type="text"
-            placeholder="مثال: عبد الرحمن بن خالد"
+            placeholder={isGuardian ? 'مثال: خالد بن عبد الرحمن' : 'مثال: عبد الرحمن بن خالد'}
             value={fullName}
             onChange={(e) => setFullName(e.target.value)}
             required
@@ -171,8 +227,8 @@ export default function RegisterPage() {
           />
         </Field>
 
-        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <Field label="رقم الجوال">
+        <div className={`grid grid-cols-1 gap-x-3 transition-[row-gap] duration-300 ${isGuardian ? 'gap-y-0' : 'gap-y-3 sm:grid-cols-2'}`}>
+          <Field label={isGuardian ? 'رقم جوال ولي الأمر' : 'رقم الجوال'}>
             <Input
               type="tel"
               inputMode="tel"
@@ -185,18 +241,23 @@ export default function RegisterPage() {
             />
           </Field>
 
+          <div className={`acct-reveal ${isGuardian ? '' : 'is-open'}`} aria-hidden={isGuardian}>
+            <div className="min-h-0 overflow-hidden">
           <Field label="رقم ولي الأمر" hint="للتواصل بشأن الحضور والمتابعة">
             <Input
+              tabIndex={isGuardian ? -1 : 0}
               type="tel"
               inputMode="tel"
               dir="ltr"
               placeholder="01xxxxxxxxx"
               value={guardianPhone}
               onChange={(e) => setGuardianPhone(e.target.value)}
-              required
+              required={!isGuardian}
               autoComplete="off"
             />
           </Field>
+            </div>
+          </div>
         </div>
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
@@ -243,7 +304,9 @@ export default function RegisterPage() {
 
         <Btn type="submit" variant="gold" disabled={submitting} className="w-full mt-2">
           <UserPlus className="h-4 w-4" />
-          <span>{submitting ? 'جاري إنشاء الحساب...' : 'إنشاء الحساب'}</span>
+          <span>
+            {submitting ? 'جاري إنشاء الحساب...' : isGuardian ? 'إنشاء حساب ولي الأمر' : 'إنشاء حساب الطالب'}
+          </span>
         </Btn>
 
         <p className="pt-2 text-center text-xs text-[#6E6453]">

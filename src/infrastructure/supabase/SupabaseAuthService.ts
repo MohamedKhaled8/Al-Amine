@@ -32,6 +32,7 @@ const mapProfile = (row: ProfileRow): Profile => ({
   status: row.status as UserStatus,
   phone: row.phone,
   guardianPhone: row.guardian_phone ?? null,
+  accountType: row.account_type === 'guardian' ? 'guardian' : 'student',
   avatarUrl: row.avatar_url,
   createdAt: row.created_at,
   updatedAt: row.updated_at,
@@ -129,6 +130,7 @@ export class SupabaseAuthService implements IAuthService {
           full_name: input.fullName.trim(),
           phone: input.phone.trim(),
           guardian_phone: input.guardianPhone.trim(),
+          account_type: input.accountType,
         },
       },
     });

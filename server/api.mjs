@@ -1,5 +1,7 @@
 import { AuthError } from './service.mjs';
 import { DataService, seedContent } from './data.mjs';
+import { ContentService } from './content.mjs';
+import { handleContent, handlePublicContent } from './contentRoutes.mjs';
 
 const MAX_BODY_BYTES = 64 * 1024;
 const MUTATING = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
@@ -107,6 +109,7 @@ function assertTrustedRequest(req, config) {
 export function createApiMiddleware({ service, config }) {
   const data = new DataService({ db: service.db, config });
   seedContent(data, config.root);
+  const content = new ContentService({ db: service.db, files: data });
 
   return async function apiMiddleware(req, res, next) {
     const url = new URL(req.url || '/', `http://${req.headers.host || 'localhost'}`);
@@ -132,6 +135,16 @@ export function createApiMiddleware({ service, config }) {
         });
       }
 
+      // public: the student home reads its editable copy before anyone signs in
+      const siteMatch = /^\/api\/site-content\/([A-Za-z0-9-]+)$/.exec(pathname);
+      if (siteMatch && method === 'GET') {
+        return send(res, 200, data.getSiteContent(siteMatch[1]));
+      }
+
+      const resolveProfile = async () =>
+        (token ? await service.resolveSession(token, meta) : null)?.profile ?? null;
+      if (await handlePublicContent({ content, method, pathname, url, resolveProfile, send, res })) return;
+
       if (method === 'GET' && pathname === '/api/auth/session') {
         const session = token ? await service.resolveSession(token, meta) : null;
         if (!session) {
@@ -152,6 +165,7 @@ export function createApiMiddleware({ service, config }) {
             password: body.password,
             phone: body.phone,
             guardianPhone: body.guardianPhone,
+            accountType: body.accountType,
           },
           meta,
         );
@@ -221,6 +235,12 @@ export function createApiMiddleware({ service, config }) {
       }
       const userId = session.profile.id;
 
+      if (
+        await handleContent({ content, method, pathname, url, profile: session.profile, readBody, req, send, res })
+      ) {
+        return;
+      }
+
       if (method === 'POST' && pathname === '/api/auth/password/change') {
         const body = await readBody(req);
         const result = await service.changePassword(
@@ -277,6 +297,11 @@ export function createApiMiddleware({ service, config }) {
           meta,
         );
         return send(res, 200, { profile });
+      }
+
+      if (siteMatch && method === 'PUT') {
+        const body = await readBody(req, 256 * 1024);
+        return send(res, 200, data.saveSiteContent(session.profile, siteMatch[1], body?.data));
       }
 
       // ---------------------------------------------------------- shared data

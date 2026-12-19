@@ -17,6 +17,7 @@ export interface MockUser {
   readonly role: UserRole;
   readonly status: 'active' | 'inactive' | 'pending' | 'suspended';
   readonly phone: string;
+  readonly guardianPhone?: string;
   readonly halaqa: string;
   readonly accountType: 'staff' | 'teacher' | 'student' | 'guardian';
   readonly joined: string;

@@ -2371,3 +2371,18 @@
 .zad-page header.am-header {
   overflow: visible !important;
 }
+
+/* FAQ loaded from the dashboard: loading rows and status line */
+.zad-page .faq .faq-skeleton { padding: 18px 20px; }
+.zad-page .faq .faq-skeleton span {
+  display: block;
+  height: 18px;
+  width: 70%;
+  border-radius: 8px;
+  background: rgba(198, 163, 93, 0.18);
+  animation: faqPulse 1.4s ease-in-out infinite;
+}
+.zad-page .faq .faq-note { padding: 18px 4px; color: #6e6453; font-size: 15px; }
+.zad-page .faq .faq-note button { color: #0b4f3a; font-weight: 600; text-decoration: underline; }
+@keyframes faqPulse { 50% { opacity: 0.45; } }
+@media (prefers-reduced-motion: reduce) { .zad-page .faq .faq-skeleton span { animation: none; } }

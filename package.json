@@ -11,7 +11,7 @@
     "preview": "vite preview",
     "auth:serve": "node server/standalone.mjs",
     "auth:provision-admin": "node scripts/provision-admin.mjs",
-    "test": "node --test server/auth.test.mjs server/data.test.mjs",
+    "test": "node --test server/auth.test.mjs server/data.test.mjs server/content.test.mjs",
     "data:to-supabase": "node scripts/migrate-to-supabase.mjs"
   },
   "dependencies": {

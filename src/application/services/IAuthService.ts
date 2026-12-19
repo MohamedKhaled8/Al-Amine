@@ -19,6 +19,8 @@ export interface SignUpInput {
   readonly phone: string;
   /** ولي الأمر */
   readonly guardianPhone: string;
+  /** طالب أو ولي أمر */
+  readonly accountType: 'student' | 'guardian';
 }
 
 export interface SignUpResultDTO {

@@ -114,6 +114,7 @@ test('public registration creates a regular user and signs them in immediately',
   assert.equal(session.profile.role, 'student');
   assert.equal(session.profile.phone, '01012345678');
   assert.equal(session.profile.guardianPhone, '+201005550199');
+  assert.equal(session.profile.accountType, 'student');
   assert.equal((await service.resolveSession(session.token)).profile.email, email);
   assert.equal(mailer.messages.length, 0);
 
@@ -128,6 +129,21 @@ test('accounts left unverified by the old flow can still sign in', async () => {
 
   const login = await service.login({ email, password }, { ip: '10.0.0.3' });
   assert.equal(login.profile.email, email);
+});
+
+test('a guardian account keeps its type but never gains privileges', async () => {
+  const { service } = await setup();
+  const session = await service.register({
+    fullName: 'ولي أمر تجريبي', email: 'parent@test.local', password: 'Password12345',
+    phone: '01011112222', guardianPhone: '01011112222', accountType: 'guardian',
+  });
+  assert.equal(session.profile.accountType, 'guardian');
+  assert.equal(session.profile.role, 'student');
+  const odd = await service.register({
+    fullName: 'نوع غير معروف', email: 'odd@test.local', password: 'Password12345',
+    phone: '01011113333', guardianPhone: '01011114444', accountType: 'admin',
+  });
+  assert.equal(odd.profile.accountType, 'student');
 });
 
 test('sign-up requires the student and guardian phone numbers', async () => {

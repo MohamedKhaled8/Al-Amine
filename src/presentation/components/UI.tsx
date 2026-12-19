@@ -6,6 +6,7 @@ import type {
   InputHTMLAttributes,
   ReactNode,
   SelectHTMLAttributes,
+  TextareaHTMLAttributes,
 } from 'react';
 import { createPortal } from 'react-dom';
 import { X, type LucideIcon } from 'lucide-react';
@@ -153,16 +154,46 @@ export function Badge({ tone = 'green', children, className = '' }: BadgeProps) 
 export interface FieldProps {
   readonly label: string;
   readonly hint?: string;
+  /** validation message; replaces the hint while present */
+  readonly error?: string;
   readonly children: ReactNode;
 }
 
-export function Field({ label, hint, children }: FieldProps) {
+export function Field({ label, hint, error, children }: FieldProps) {
   return (
     <label className="block">
       <span className="mb-1.5 block text-[12px] font-medium text-[#6E6453]">{label}</span>
       {children}
-      {hint && <span className="mt-1 block text-[11px] text-[#9A8F7C]">{hint}</span>}
+      {error ? (
+        <span className="mt-1 block text-[11.5px] text-[#A8442F]" role="alert">
+          {error}
+        </span>
+      ) : (
+        hint && <span className="mt-1 block text-[11px] text-[#9A8F7C]">{hint}</span>
+      )}
     </label>
+  );
+}
+
+export interface IconButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+  /** spoken and shown as tooltip; the button has no visible text */
+  readonly label: string;
+  readonly danger?: boolean;
+}
+
+export function IconButton({ label, danger = false, children, className = '', ...rest }: IconButtonProps) {
+  return (
+    <button
+      type="button"
+      aria-label={label}
+      title={label}
+      className={`grid h-9 w-9 place-items-center rounded-lg border border-transparent text-[#6E6453] transition-colors hover:border-[#C6A35D]/45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#C6A35D] disabled:pointer-events-none disabled:opacity-35 ${
+        danger ? 'hover:bg-[#A8442F]/10 hover:text-[#A8442F]' : 'hover:bg-[#0B4F3A]/[0.06] hover:text-[#0B4F3A]'
+      } ${className}`}
+      {...rest}
+    >
+      {children}
+    </button>
   );
 }
 
@@ -171,6 +202,13 @@ const INPUT =
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
   return <input {...props} className={`${INPUT} ${className}`} />;
+}
+
+const TEXTAREA =
+  'w-full rounded-xl border border-[#C6A35D]/40 bg-[#FFFDF7] px-3 py-2.5 text-[13.5px] leading-relaxed text-[#332D24] placeholder:text-[#A99E8A] focus:border-[#0B4F3A]/50 focus:outline-none';
+
+export function TextArea({ className = '', ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {
+  return <textarea rows={3} {...props} className={`${TEXTAREA} resize-y ${className}`} />;
 }
 
 export function Select({ children, className = '', ...rest }: SelectHTMLAttributes<HTMLSelectElement>) {

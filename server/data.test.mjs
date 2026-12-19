@@ -60,3 +60,14 @@ test('uploads store audio files and reject unsupported types', async () => {
   await assert.rejects(data.saveUpload(student, anon, { fileName: 'a.mp3', mime: 'audio/mpeg' }),
     (e) => e.code === 'FORBIDDEN');
 });
+
+test('site content: anyone reads, only admins write, unknown pages are refused', () => {
+  const data = setup();
+  assert.deepEqual(data.getSiteContent('student-home').data, {});
+  assert.throws(() => data.saveSiteContent(student, 'student-home', { hero: { sub: 'x' } }), /صلاحية/);
+  assert.throws(() => data.saveSiteContent(teacher, 'student-home', { hero: { sub: 'x' } }), /صلاحية/);
+  data.saveSiteContent(admin, 'student-home', { hero: { sub: 'نص جديد' } });
+  assert.equal(data.getSiteContent('student-home').data.hero.sub, 'نص جديد');
+  assert.throws(() => data.getSiteContent('other'), /غير موجود/);
+  assert.throws(() => data.saveSiteContent(admin, 'student-home', ['x']), /غير صالحة/);
+});

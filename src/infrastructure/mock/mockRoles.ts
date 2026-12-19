@@ -81,7 +81,7 @@ export const ROLE_DEFINITIONS: readonly RoleDefinition[] = [
     label: 'طالب',
     description: 'الوصول إلى بوابته الشخصية ومكتبته الصوتية فقط.',
     tone: 'muted',
-    permissions: ['dashboard', 'library', 'portal', 'profile'],
+    permissions: ['library', 'portal', 'profile'],
   },
 ];
 

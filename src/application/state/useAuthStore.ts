@@ -133,7 +133,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         'profile',
       ],
       [UserRole.TEACHER]: ['dashboard', 'students', 'attendance', 'library', 'profile'],
-      [UserRole.STUDENT]: ['dashboard', 'library', 'portal', 'profile'],
+      [UserRole.STUDENT]: ['library', 'portal', 'profile'],
     };
     return permissions[role].includes(permission);
   },

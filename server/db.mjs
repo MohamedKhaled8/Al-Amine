@@ -102,6 +102,9 @@ export function openDatabase(filePath) {
   // columns added after the first release
   const userColumns = new Set(db.prepare('PRAGMA table_info(users)').all().map((c) => c.name));
   if (!userColumns.has('guardian_phone')) db.exec('ALTER TABLE users ADD COLUMN guardian_phone TEXT');
+  if (!userColumns.has('account_type')) {
+    db.exec("ALTER TABLE users ADD COLUMN account_type TEXT NOT NULL DEFAULT 'student' CHECK (account_type IN ('student', 'guardian'))");
+  }
   return db;
 }
 

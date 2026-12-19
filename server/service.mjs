@@ -53,6 +53,7 @@ const profileFromRow = (row) =>
         status: row.status,
         phone: row.phone ?? null,
         guardianPhone: row.guardian_phone ?? null,
+        accountType: row.account_type === 'guardian' ? 'guardian' : 'student',
         avatarUrl: row.avatar_url ?? null,
         emailVerified: Boolean(row.email_verified),
         pendingEmail: row.pending_email ?? null,
@@ -146,7 +147,8 @@ export class AuthService {
   // Registration / login / sessions
   // ---------------------------------------------------------------------------
 
-  async register({ fullName, email, password, phone, guardianPhone }, meta = {}) {
+  async register({ fullName, email, password, phone, guardianPhone, accountType }, meta = {}) {
+    const kind = accountType === 'guardian' ? 'guardian' : 'student';
     const nameError = validateFullName(fullName);
     if (nameError) fail(400, 'VALIDATION_ERROR', nameError);
     if (!isValidEmail(email)) fail(400, 'VALIDATION_ERROR', 'يرجى إدخال بريد إلكتروني صحيح');
@@ -170,14 +172,15 @@ export class AuthService {
     run(
       this.db,
       `INSERT INTO users
-        (id, email, password_hash, full_name, role, status, phone, guardian_phone, email_verified, created_at, updated_at)
-       VALUES (?, ?, ?, ?, 'student', 'active', ?, ?, 1, ?, ?)`,
+        (id, email, password_hash, full_name, role, status, phone, guardian_phone, account_type, email_verified, created_at, updated_at)
+       VALUES (?, ?, ?, ?, 'student', 'active', ?, ?, ?, 1, ?, ?)`,
       id,
       normalized,
       await hashPassword(password),
       String(fullName).trim(),
       ownPhone.value,
       parentPhone.value,
+      kind,
       now,
       now,
     );

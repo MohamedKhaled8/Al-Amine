@@ -35,6 +35,13 @@ CREATE TABLE IF NOT EXISTS files (
   created_at TEXT NOT NULL
 );
 
+CREATE TABLE IF NOT EXISTS site_content (
+  id TEXT PRIMARY KEY,
+  data TEXT NOT NULL,
+  updated_by TEXT,
+  updated_at TEXT NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS app_meta (
   key TEXT PRIMARY KEY,
   value TEXT NOT NULL
@@ -60,6 +67,9 @@ export const WRITE_ROLES = {
 const PUBLIC_READ = new Set(['library', 'reciters']);
 
 export const COLLECTIONS = Object.keys(WRITE_ROLES);
+
+/** editable public pages */
+export const SITE_CONTENT_IDS = ['student-home'];
 
 const MAX_ROWS_PER_WRITE = 2000;
 
@@ -129,6 +139,45 @@ export class DataService {
         : path.join(config.root, '.data');
     this.uploadsDir = path.join(dataDir, 'uploads');
     db.exec(SCHEMA);
+  }
+
+  // ------------------------------------------------------------ site content
+  // Editable copy of the public pages (e.g. the student home). Anyone may read
+  // it; only admins may change it.
+
+  getSiteContent(id) {
+    const key = String(id || '');
+    if (!SITE_CONTENT_IDS.includes(key)) fail(404, 'NOT_FOUND', 'المحتوى المطلوب غير موجود.');
+    const row = this.db.prepare('SELECT data, updated_at FROM site_content WHERE id = ?').get(key);
+    if (!row) return { id: key, data: {}, updatedAt: null };
+    let parsed = {};
+    try {
+      parsed = JSON.parse(row.data);
+    } catch {
+      parsed = {};
+    }
+    return { id: key, data: parsed, updatedAt: row.updated_at };
+  }
+
+  saveSiteContent(profile, id, value) {
+    const key = String(id || '');
+    if (!SITE_CONTENT_IDS.includes(key)) fail(404, 'NOT_FOUND', 'المحتوى المطلوب غير موجود.');
+    if (!profile || profile.status !== 'active' || !ADMINS.includes(profile.role)) {
+      fail(403, 'FORBIDDEN', 'ليست لديك صلاحية تعديل محتوى الموقع.');
+    }
+    if (!value || typeof value !== 'object' || Array.isArray(value)) {
+      fail(400, 'VALIDATION_ERROR', 'بيانات المحتوى غير صالحة.');
+    }
+    const json = JSON.stringify(value);
+    if (json.length > 200_000) fail(413, 'PAYLOAD_TOO_LARGE', 'المحتوى كبير جدًا.');
+    const now = new Date().toISOString();
+    this.db
+      .prepare(
+        `INSERT INTO site_content (id, data, updated_by, updated_at) VALUES (?, ?, ?, ?)
+         ON CONFLICT(id) DO UPDATE SET data = excluded.data, updated_by = excluded.updated_by, updated_at = excluded.updated_at`,
+      )
+      .run(key, json, profile.id, now);
+    return { id: key, data: value, updatedAt: now };
   }
 
   // -------------------------------------------------------------- versioning
@@ -326,6 +375,20 @@ export class DataService {
       .run(id, safeName, type, size, relPath, folder ? String(folder).slice(0, 120) : null, profile.id, nowIso());
 
     return { id, url: `/api/files/${id}`, name: safeName, mime: type, size };
+  }
+
+  findFile(id) {
+    return this.db.prepare('SELECT * FROM files WHERE id = ?').get(String(id)) ?? null;
+  }
+
+  /** Removes an uploaded file's row and its bytes on disk (missing files are fine). */
+  deleteFile(id) {
+    const row = this.findFile(id);
+    if (!row) return false;
+    const absPath = path.join(this.uploadsDir, row.rel_path);
+    this.db.prepare('DELETE FROM files WHERE id = ?').run(row.id);
+    if (absPath.startsWith(this.uploadsDir)) fs.rmSync(absPath, { force: true });
+    return true;
   }
 
   sendFile(req, res, id) {

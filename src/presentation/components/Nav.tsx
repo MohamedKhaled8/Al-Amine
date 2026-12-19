@@ -13,6 +13,9 @@ import {
   HeartHandshake,
   ShieldCheck,
   UserCog,
+  FilePenLine,
+  HelpCircle,
+  Landmark,
   ChevronDown,
   PanelRightClose,
   PanelRightOpen,
@@ -88,6 +91,9 @@ export const NAV: readonly NavGroup[] = [
     group: 'الإدارة',
     items: [
       { to: '/admin/users', label: 'المستخدمون والصلاحيات', icon: UserCog, permission: 'users' },
+      { to: '/admin/site-content', label: 'نصوص صفحة الطالب', icon: FilePenLine, permission: 'users' },
+      { to: '/admin/faculty', label: 'هيئة التدريس', icon: Landmark, permission: 'users' },
+      { to: '/admin/faq', label: 'الأسئلة الشائعة', icon: HelpCircle, permission: 'users' },
     ],
   },
   {

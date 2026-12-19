@@ -18,6 +18,7 @@ export type Database = {
           status: Database['public']['Enums']['user_status'];
           phone: string | null;
           guardian_phone: string | null;
+          account_type: 'student' | 'guardian';
           avatar_url: string | null;
           created_at: string;
           updated_at: string;
@@ -30,6 +31,7 @@ export type Database = {
           status?: Database['public']['Enums']['user_status'];
           phone?: string | null;
           guardian_phone?: string | null;
+          account_type?: 'student' | 'guardian';
           avatar_url?: string | null;
           created_at?: string;
           updated_at?: string;
@@ -42,6 +44,7 @@ export type Database = {
           status?: Database['public']['Enums']['user_status'];
           phone?: string | null;
           guardian_phone?: string | null;
+          account_type?: 'student' | 'guardian';
           avatar_url?: string | null;
           created_at?: string;
           updated_at?: string;

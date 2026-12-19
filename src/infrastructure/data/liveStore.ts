@@ -532,20 +532,32 @@ export interface UploadedFile {
   readonly name: string;
   readonly mime: string;
   readonly size: number;
+  /** what deletes this exact file later: the Storage object path, or the local file id */
+  readonly storagePath: string;
+}
+
+export interface UploadOptions {
+  /** logical folder (local server metadata, Supabase path prefix) */
+  readonly folder?: string;
+  /** exact Supabase object path; overrides `folder` there */
+  readonly path?: string;
+  readonly onProgress?: (ratio: number) => void;
 }
 
 /** Uploads one file with progress (0–1). Falls back to a local object URL in demo mode. */
 export function uploadFile(
   file: File,
-  options: { folder?: string; onProgress?: (ratio: number) => void } = {},
+  options: UploadOptions = {},
 ): Promise<UploadedFile> {
   if (!LIVE_MODE) {
+    const id = tempId('file');
     return Promise.resolve({
-      id: tempId('file'),
+      id,
       url: URL.createObjectURL(file),
       name: file.name,
       mime: file.type,
       size: file.size,
+      storagePath: id,
     });
   }
   if (SUPABASE) return uploadToStorage(file, options);
@@ -566,7 +578,7 @@ export function uploadFile(
       } catch {
         /* ignore */
       }
-      if (xhr.status >= 200 && xhr.status < 300) resolve(payload as UploadedFile);
+      if (xhr.status >= 200 && xhr.status < 300) resolve({ ...payload, storagePath: payload.id } as UploadedFile);
       else reject(new StoreError(payload?.error?.message || 'تعذّر رفع الملف.'));
     };
     xhr.onerror = () => reject(new StoreError('انقطع الاتصال أثناء رفع الملف.'));
@@ -574,7 +586,7 @@ export function uploadFile(
   });
 }
 
-function safeSegment(value: string): string {
+export function safeSegment(value: string): string {
   return value.replace(/[^A-Za-z0-9._-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 60) || 'file';
 }
 
@@ -584,13 +596,13 @@ function safeSegment(value: string): string {
  */
 async function uploadToStorage(
   file: File,
-  options: { folder?: string; onProgress?: (ratio: number) => void },
+  options: UploadOptions,
 ): Promise<UploadedFile> {
   const token = await sbAccessToken();
   const id = typeof crypto !== 'undefined' && crypto.randomUUID ? crypto.randomUUID() : String(Date.now());
   const ext = (file.name.match(/\.[A-Za-z0-9]{1,8}$/)?.[0] ?? '').toLowerCase();
   const month = new Date().toISOString().slice(0, 7);
-  const objectPath = `${safeSegment(options.folder || 'misc')}/${month}/${id}${ext}`;
+  const objectPath = options.path ?? `${safeSegment(options.folder || 'misc')}/${month}/${id}${ext}`;
   const base = env.supabaseUrl.replace(/\/$/, '');
   const encoded = objectPath.split('/').map(encodeURIComponent).join('/');
 
@@ -613,6 +625,7 @@ async function uploadToStorage(
           name: file.name,
           mime: file.type,
           size: file.size,
+          storagePath: objectPath,
         });
         return;
       }

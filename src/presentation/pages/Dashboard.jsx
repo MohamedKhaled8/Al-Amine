@@ -285,7 +285,7 @@ export default function Dashboard() {
               )}
             </div>
 
-            <h1 className="font-display mt-3 text-[1.65rem] font-bold leading-snug text-[#F8F5EC] md:text-[2rem]">
+            <h1 className="font-display mt-3 text-[1.45rem] font-bold leading-snug text-[#F8F5EC] sm:text-[1.65rem] md:text-[2rem]">
               {greeting}، {profile ? profile.fullName.split(' ').slice(0, 2).join(' ') : 'بك في مجمع الأمين'}
             </h1>
 
@@ -310,7 +310,7 @@ export default function Dashboard() {
                 : 'لم يُسجَّل حضور اليوم بعد — ابدأ بتسجيله لتظهر الإحصاءات الحية هنا.'}
             </p>
 
-            <div className="mt-5 flex flex-wrap items-center gap-2.5">
+            <div className="mt-5 flex flex-col items-stretch gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
               <Btn as={Link} to="/attendance" variant="gold" className="font-semibold">
                 <CalendarCheck2 className="h-4 w-4" /> تسجيل حضور اليوم
               </Btn>
@@ -396,7 +396,7 @@ export default function Dashboard() {
       </section>
 
       {/* ── headline statistics ──────────────────────────── */}
-      <div className="mb-7 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
+      <div className="mb-7 grid grid-cols-1 gap-3 sm:grid-cols-2 md:grid-cols-3 xl:grid-cols-5">
         <Stat
           icon={Users}
           label="إجمالي الطلاب"
@@ -486,15 +486,15 @@ export default function Dashboard() {
             action={<Badge tone="green">حتى {monthLabel(monthly[monthly.length - 1]?.month)}</Badge>}
           />
           <Chart spec={attendanceSpec} />
-          <div className="mt-4 grid grid-cols-3 gap-2">
+          <div className="mt-4 grid grid-cols-3 gap-1.5 sm:gap-2">
             {[
               { k: 'حاضر', v: fmt(monthRate.present), tone: 'text-[#0B4F3A]' },
               { k: 'متأخر', v: fmt(monthRate.late), tone: 'text-[#9A8452]' },
               { k: 'غائب', v: fmt(monthRate.absent), tone: 'text-[#A8442F]' },
             ].map((x) => (
-              <div key={x.k} className="rounded-xl border border-[#C6A35D]/25 bg-[#FFFDF7]/70 px-3 py-2 text-center">
-                <p className={`font-display num text-lg font-bold ${x.tone}`}>{x.v}</p>
-                <p className="text-[10.5px] text-[#6E6453]">{x.k} — الشهر الحالي</p>
+              <div key={x.k} className="rounded-xl border border-[#C6A35D]/25 bg-[#FFFDF7]/70 px-1.5 py-2 text-center sm:px-3">
+                <p className={`font-display num text-base font-bold sm:text-lg ${x.tone}`}>{x.v}</p>
+                <p className="text-[10px] leading-tight text-[#6E6453] sm:text-[10.5px]">{x.k}</p>
               </div>
             ))}
           </div>

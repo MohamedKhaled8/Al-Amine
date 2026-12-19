@@ -71,13 +71,13 @@ export interface SectionTitleProps {
 
 export function SectionTitle({ title, subtitle, action, className = '' }: SectionTitleProps) {
   return (
-    <div className={`mb-3 flex items-end justify-between gap-3 ${className}`}>
+    <div className={`mb-3 flex flex-wrap items-end justify-between gap-2.5 sm:flex-nowrap sm:gap-3 ${className}`}>
       <div className="min-w-0">
         <h2 className="font-display flex items-center gap-2 text-base font-bold text-[#0B4F3A] md:text-lg">
           <Diamond />
           <span>{title}</span>
         </h2>
-        {subtitle && <p className="mt-1 text-xs text-[#6E6453]">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-xs leading-relaxed text-[#6E6453]">{subtitle}</p>}
       </div>
       {action}
     </div>
@@ -329,15 +329,15 @@ export function Stat({ icon: Icon, label, value, hint, tone = 'emerald', delay =
     <Card className="rise overflow-hidden p-4 md:p-5" style={{ animationDelay: `${delay}ms` }}>
       <div className="relative z-10 flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-[12px] font-medium text-[#6E6453]">{label}</p>
-          <p className="font-display num mt-1.5 text-2xl font-bold text-[#0B4F3A] md:text-[1.7rem]">
+          <p className="text-[12px] font-medium leading-snug text-[#6E6453]">{label}</p>
+          <p className="font-display num mt-1.5 text-[1.45rem] font-bold text-[#0B4F3A] sm:text-2xl md:text-[1.7rem]">
             {value}
           </p>
-          {hint && <p className="mt-1 truncate text-[11px] text-[#8A7B5E]">{hint}</p>}
+          {hint && <p className="mt-1 text-[11px] leading-snug text-[#8A7B5E]">{hint}</p>}
         </div>
         {Icon && (
           <span
-            className={`rounded-xl border border-[#C6A35D]/30 bg-gradient-to-bl p-2.5 ${ring}`}
+            className={`shrink-0 rounded-xl border border-[#C6A35D]/30 bg-gradient-to-bl p-2.5 ${ring}`}
           >
             <Icon className="h-4 w-4" strokeWidth={1.7} />
           </span>
